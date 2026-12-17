@@ -20,7 +20,8 @@ change things.
 What it is not: not a public genealogy site (nothing is visible without signing in, and there is no
 self-registration), not a research tool for sources and citations, not a service for several families (one site
 holds one tree), and not something that sends e-mail (links are passed on by the administrator). It reads and
-writes GEDCOM 5.5/5.5.1, not GEDCOM 7, and an import replaces the tree; it does not merge two files.
+writes GEDCOM 5.5/5.5.1, not GEDCOM 7, and an import replaces the whole tree (the old one is kept as a saved
+state); it does not merge two files ([how to import](#importing-an-existing-family-tree-gedcom)).
 
 How to run it day to day, and what to do when something is wrong: [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
 The HTTP API between the server and the page: [`docs/API.md`](docs/API.md).
@@ -153,6 +154,49 @@ first opened). After that the tree is empty: choose **"Start with yourself"** (y
 load a GEDCOM file or an export of this site in the admin area. Invite the relatives from the admin area; make a
 second administrator soon, so that the two of you can help each other without a shell. Lost devices, forgotten
 passwords and expired links: [`docs/OPERATIONS.md`](docs/OPERATIONS.md#lost-admin-access).
+
+## Importing an existing family tree (GEDCOM)
+
+A tree kept in another program (Gramps, webtrees, MyHeritage, Ancestry, RootsMagic, Family Tree Maker, …) can be
+the start of the site. An import **replaces the whole tree**; it never merges two files.
+
+1. **Export a GEDCOM 5.5 or 5.5.1 file** (`.ged`) from the other program. The site reads UTF-8, UTF-16, ANSEL,
+   Windows-1250, Windows-1252 and ISO-8859-2; UTF-8 and UTF-16 are recognised whatever the header says. A file in
+   a DOS or Macintosh code page is refused, and in other 8-bit files some accents can come out wrong, so export
+   UTF-8 if the program offers it. GEDCOM 7 is refused: choose 5.5.1 when exporting.
+2. **Open the import.** Only an administrator can import, with the admin password entered (it holds for 30
+   minutes on that device). A new, empty tree offers **"Load a family tree from a file"** beside **"Start with
+   yourself"**; at any time it is under **Administration › Import and export › Load from a file (import)**, at
+   `https://csaladfa.example.org/admin/import` (Administration opens from **About this family tree › Open the
+   administration**). The Hungarian interface has the same screens and buttons in Hungarian.
+3. **Choose a file, then press "Analyse".** Nothing changes yet. The site lists people and families, other records
+   (sources, notes and the like: kept as they are, as are tags the site does not show), the program and GEDCOM
+   version, the character set, what it converts or mends while loading (for example people who get a permanent
+   id, links pointing nowhere removed, links written on one side completed), warnings, and how many people and
+   families of the current tree would be replaced. A file whose family links contradict each other (someone their
+   own ancestor) is refused with the reasons.
+4. **Press "Load", then "Yes, load it"**, within 30 minutes of the analysis. First the site saves the current tree
+   as a saved state ("Before a file was loaded"; the newest 20 states saved before a load, restore, take-back,
+   repair or large change, or by hand, are kept). To go back, press **"Back to the state before the load"**, or
+   later **History › Saved states › "Restore this state"**; changes made since the load are taken back too.
+5. **Check the accounts.** Accounts stay. One stays linked to its person when the file holds that person with the
+   same `_UID` (a file exported from this site does); otherwise its page says the person is no longer in the tree:
+   set **"Who is this in the tree?"** again on the account (Home opens at that person).
+
+**Photos.** A GEDCOM file brings no pictures. Only a ZIP downloaded from this site (**"Download the tree and photos
+(ZIP)"**) carries them: `tree.ged` plus `media/<sha256>.jpg` JPEG files, stored uncompressed, nothing else.
+Photos of this site that the file refers to, but that are neither in the ZIP nor on the site, are counted as
+"Found nowhere": the person keeps the reference and no picture is shown. Picture links written by other programs
+stay in the file but show no picture: add those pictures on each person's page with **"Add photo"** afterwards.
+
+**Limits.** A GEDCOM file at most 20 MiB, a ZIP at most 32 MiB with its photos; at most 200,000 records and one
+million lines, also after conversion, and no line longer than 64 KiB or deeper than level 32. A larger photo
+collection can only move with the whole site (backup bundle and photo copies; see
+[Restoring, moving, uninstalling](#restoring-moving-uninstalling)).
+
+**And back.** **Administration › Import and export › "Download the tree (GEDCOM)"** gives a GEDCOM 5.5.1 UTF-8
+file for any other program at any time (no photos; the ZIP button includes them). Details:
+[`docs/OPERATIONS.md`](docs/OPERATIONS.md#moving-the-tree-export-and-import), [`docs/API.md`](docs/API.md#import).
 
 ## Configuration
 
