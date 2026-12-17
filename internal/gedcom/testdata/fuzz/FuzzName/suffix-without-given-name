@@ -1,0 +1,4 @@
+go test fuzz v1
+string("J\xc3\xa1nos /Kov\xc3\xa1cs/ ifj.")
+string("")
+string("Kov\xc3\xa1cs")

@@ -1,0 +1,81 @@
+0 HEAD
+1 SUBM @SUBM1@
+1 SOUR Ancestry.com Family Trees
+2 NAME Ancestry.com Member Trees
+2 VERS 2026.11
+2 _TREE Varga–Farkas családfa
+3 RIN 187654321
+3 _ENV prd
+2 CORP Ancestry.com
+3 PHON 801-705-7000
+3 WWW www.ancestry.com
+3 ADDR 1300 West Traverse Parkway
+4 CONT Lehi, UT  84043
+4 CONT USA
+1 DATE 02 DEC 2026
+2 TIME 21:07:55
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 @SUBM1@ SUBM
+1 NAME Ancestry.com Member Trees Submitter
+0 @I152384756101@ INDI
+1 NAME Mihály /Varga/
+2 GIVN Mihály
+2 SURN Varga
+2 SOUR @S1500001@
+3 PAGE Hungary, Civil Registration, 1895-1980; Kecskemét, Bács-Kiskun; Születések (Births) 1895-1899; digital folder 004714302; image 211; line 47; citing Magyar Nemzeti Levéltár, Budapest; FamilySearch International, Salt Lake City, Utah, Un
+4 CONC ited States of America
+3 _APID 1,61230::8834571
+1 SEX M
+1 BIRT
+2 DATE abt 1897
+2 PLAC Kecskemét, Bács-Kiskun, Hungary
+2 SOUR @S1500001@
+3 _APID 1,61230::8834571
+1 DEAT
+2 DATE 14 Jan 1962
+2 PLAC Kecskemét, Bács-Kiskun, Hungary
+1 OBJE @O1@
+1 NOTE Varga Mihály 1897 körül született Kecskeméten.
+2 CONT A családi hagyomány szerint 3 testvére volt.
+2 CONT 2 fiú és 1 lány érte meg a felnőttkort.
+2 CONT
+2 CONT Írjon nekünk: farkas.csalad@example.hu
+1 FAMS @F12@
+0 @I152384756102@ INDI
+1 NAME Julianna /Farkas/
+2 GIVN Julianna
+2 SURN Farkas
+1 SEX F
+1 BIRT
+2 DATE 1901
+2 PLAC Nagykőrös, Pest, Hungary
+1 FAMS @F12@
+0 @F12@ FAM
+1 HUSB @I152384756101@
+1 WIFE @I152384756102@
+1 MARR
+2 DATE 1923
+2 PLAC Kecskemét, Bács-Kiskun, Hungary
+0 @O1@ OBJE
+1 FILE https://mediasvc.ancestry.com/v2/image/namespaces/1093/media/1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9?client=TreeService
+2 FORM jpg
+2 TITL Varga Mihály és Farkas Julianna esküvői képe
+1 DATE 1923
+1 _META <metadataxml><content><line>Esküvői fénykép, Kecskemét, 1923. A kép hátoldalán ceruzával: „Mihály és Juliska, a Nagytemplom előtt.” A fényképész bélyegzője: Fanto Bernát műterme, Kecskemét.</line><line>Beszkennelve 2
+2 CONC 019-ben.</line></content></metadataxml>
+1 _CREA 2019-03-14 17:21:44.000
+1 _USER 0A1B2C3D4E5F
+1 _ORIG u
+1 _ATL N
+0 @S1500001@ SOUR
+1 REPO @R1@
+1 TITL Hungary, Civil Registration, 1895-1980
+1 AUTH Ancestry.com
+1 PUBL Ancestry.com Operations, Inc.
+1 _APID 1,61230::0
+0 @R1@ REPO
+1 NAME Ancestry.com
+0 TRLR

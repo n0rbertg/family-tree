@@ -1,0 +1,117 @@
+0 HEAD
+1 SOUR Gramps
+2 VERS 6.0.3
+2 NAME Gramps
+1 DATE 2 DEC 2026
+2 TIME 18:04:11
+1 SUBM @SUBM@
+1 FILE /home/zsofi/csalad/kovacs.ged
+1 COPR Copyright (c) 2026 Szűcs Zsófia.
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 LANG Hungarian
+0 @SUBM@ SUBM
+1 NAME Szűcs Zsófia
+1 ADDR Fő utca 12.
+2 CONT 6000 Kecskemét
+2 ADR1 Fő utca 12.
+2 CITY Kecskemét
+2 POST 6000
+2 CTRY Magyarország
+0 @I0001@ INDI
+1 NAME János /Kovács/
+2 GIVN János
+2 SURN Kovács
+2 NICK Jani
+1 SEX M
+1 BIRT
+2 DATE 3 MAR 1946
+2 PLAC Kecskemét, Bács-Kiskun, Magyarország
+2 SOUR @S0001@
+3 PAGE 112. oldal, 47. bejegyzés
+3 QUAY 3
+1 DEAT
+2 DATE ABT 2010
+2 PLAC Budapest, Magyarország
+1 OCCU asztalos
+1 FAMS @F0001@
+1 FAMC @F0002@
+2 PEDI birth
+1 OBJE @O0001@
+1 NOTE @N0001@
+1 CHAN
+2 DATE 1 DEC 2026
+3 TIME 10:42:00
+0 @I0002@ INDI
+1 NAME Erzsébet /Szűcs/
+2 GIVN Erzsébet
+2 SURN Szűcs
+1 NAME Kovács Jánosné
+2 TYPE married
+1 SEX F
+1 BIRT
+2 DATE JUN 1948
+2 PLAC Hódmezővásárhely, Csongrád, Magyarország
+1 FAMS @F0001@
+1 CHAN
+2 DATE 1 DEC 2026
+3 TIME 10:44:31
+0 @I0003@ INDI
+1 NAME Győző /Kovács/
+2 GIVN Győző
+2 SURN Kovács
+1 SEX M
+1 BIRT
+2 DATE BEF 1972
+1 FAMC @F0001@
+2 PEDI adopted
+1 CHAN
+2 DATE 1 DEC 2026
+3 TIME 10:45:02
+0 @I0004@ INDI
+1 NAME Lőrinc /Kovács/
+2 GIVN Lőrinc
+2 SURN Kovács
+1 SEX M
+1 DEAT Y
+1 FAMS @F0002@
+0 @I0005@ INDI
+1 NAME Ilona /Őri-Nagy/
+2 GIVN Ilona
+2 SURN Őri-Nagy
+1 SEX F
+1 BIRT
+2 DATE BET 1918 AND 1921
+1 BURI
+2 PLAC Kecskemét, Bács-Kiskun, Magyarország
+1 FAMS @F0002@
+0 @F0001@ FAM
+1 HUSB @I0001@
+1 WIFE @I0002@
+1 MARR
+2 DATE 12 AUG 1970
+2 PLAC Kecskemét, Bács-Kiskun, Magyarország
+1 CHIL @I0003@
+1 CHAN
+2 DATE 1 DEC 2026
+3 TIME 10:46:10
+0 @F0002@ FAM
+1 HUSB @I0004@
+1 WIFE @I0005@
+1 CHIL @I0001@
+0 @S0001@ SOUR
+1 TITL Kecskeméti református anyakönyv, 1940–1950
+1 AUTH Kecskeméti Református Egyházközség
+1 REPO @R0001@
+2 CALN A-1946/3
+0 @R0001@ REPO
+1 NAME Bács-Kiskun Megyei Levéltár
+0 @O0001@ OBJE
+1 FILE media/kovacs_janos_1968.jpg
+2 FORM jpeg
+2 TITL Kovács János katonaképe, 1968
+0 @N0001@ NOTE Asztalosmester volt, a műhelye a Fő utcán állt.
+1 CONT Az unokái szerint mindig fütyörészett munka közben.
+0 TRLR

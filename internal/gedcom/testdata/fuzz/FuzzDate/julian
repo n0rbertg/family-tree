@@ -1,0 +1,2 @@
+go test fuzz v1
+string("@#DJULIAN@ 12 FEB 1701")

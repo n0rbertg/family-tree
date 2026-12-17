@@ -1,0 +1,10 @@
+﻿0 HEAD
+1 GEDC
+2 VERS 7.0
+1 SCHMA
+2 TAG _SKYPEID http://xmlns.com/foaf/0.1/skypeID
+0 @I1@ INDI
+1 NAME Péter /Tóth/
+1 NOTE GEDCOM 7: nincs CONC, és a kukac csak a sor elején duplázódik: info@example.hu
+1 _SKYPEID toth.peter
+0 TRLR

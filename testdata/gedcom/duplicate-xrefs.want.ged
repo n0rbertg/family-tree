@@ -1,0 +1,25 @@
+0 HEAD
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Tamás /Balázs/
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Katalin /Oláh/
+1 FAMS @F1@
+0 @I10@ INDI
+1 NAME Tamás /Balázs/ ifj.
+1 FAMC @F1@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I9@
+0 @F2@ FAM
+1 NOTE második F1
+0 @UUID-0001@ SOUR
+1 TITL Első
+0 @X1@ SOUR
+1 TITL Második
+0 TRLR

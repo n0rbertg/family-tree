@@ -1,0 +1,15 @@
+{
+  "home": "I28",
+  "twiceRelated": "I19",
+  "twelveChildren": "I1",
+  "multiMarriage": "I20",
+  "sameSexCouple": "I29",
+  "singleParent": "I27",
+  "unknownParents": "I38",
+  "longNames": "I18",
+  "adopted": "I32",
+  "namesakes": ["I1", "I3", "I29"],
+  "deceasedNoDate": "I21",
+  "noDates": "I15",
+  "deepest": "I40"
+}

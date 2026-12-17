@@ -1,0 +1,90 @@
+# Family tree: runtime definition behind a reverse proxy that already runs on
+# the host (nginx, set up by deploy/install.sh). For a machine with nothing on
+# ports 80 and 443, use compose.standalone.yaml instead (bundled Caddy).
+#
+# There is NO build section on purpose. The image is built with `make image`
+# and compose only runs the result:
+#
+#     make image && sudo docker compose up -d
+#
+# sudo is needed because /etc/familytree/proxy.env is readable by root only.
+# Host files this expects (created by `deploy/install.sh dirs` and `secret`;
+# examples in deploy/site.env.example):
+#     /etc/familytree/site.env    FT_HOSTS, FT_PUBLIC_URL, TZ    root 0644
+#     /etc/familytree/proxy.env   FT_PROXY_SECRET=<hex>          root 0600
+#     /srv/familytree/data        the data folder                65532:65532 0700
+#
+# Updating or restarting a running site: check first, then let `up -d`
+# replace the container, and never `stop` it beforehand:
+#
+#     sudo docker compose config -q && sudo docker compose up -d
+#
+# `config -q` fails (and changes nothing) if site.env or proxy.env is missing
+# or unreadable; `up -d` makes the same check itself and leaves the running
+# container alone when it fails. A `docker compose stop` first would succeed
+# even then, and the following `up` could not start the site again.
+name: familytree
+
+services:
+  familytree:
+    image: familytree:current
+    pull_policy: never
+    container_name: familytree
+    command: ["serve"]
+
+    # Least privilege: fixed non-root user, read-only root filesystem, no
+    # capabilities, no privilege escalation, a small non-executable /tmp.
+    user: "65532:65532"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m
+
+    # Resource ceilings, so the site cannot starve whatever else the host runs.
+    mem_limit: 768m
+    memswap_limit: 768m
+    pids_limit: 128
+    cpus: 1.0
+
+    environment:
+      FT_DATA_DIR: /data
+      # Soft limit for the Go heap, below mem_limit so the garbage collector
+      # works harder before the kernel has to kill the container.
+      GOMEMLIMIT: 600MiB
+    # The site's names and time zone (not secret), then the proxy secret.
+    # Both files must exist: compose stops with an error if one is missing.
+    env_file:
+      - /etc/familytree/site.env
+      - /etc/familytree/proxy.env
+
+    # Loopback only: nginx is the single way in, and it adds the proxy secret.
+    ports:
+      - "127.0.0.1:8787:8080"
+
+    volumes:
+      - type: bind
+        source: /srv/familytree/data
+        target: /data
+        bind:
+          # Fail instead of silently creating a root-owned, world-readable folder.
+          create_host_path: false
+
+    restart: unless-stopped
+    # The server drains in-flight requests for up to 15 s after SIGTERM.
+    stop_grace_period: 20s
+
+    healthcheck:
+      test: ["CMD", "/familytree", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

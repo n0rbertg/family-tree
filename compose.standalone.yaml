@@ -1,0 +1,191 @@
+# Family tree: runtime definition for a machine with NOTHING on ports 80 and
+# 443. A bundled Caddy (deploy/caddy/Caddyfile) gets the certificate by itself
+# and is the only way in; the app publishes no port at all. On a host that
+# already runs nginx, use compose.yaml with deploy/install.sh instead.
+#
+# Use one of the two files, never both: they share the project name and the
+# container name "familytree" (the backup job, deploy/backup/, finds the app
+# by that name).
+#
+# The image is built with `make image`; compose only runs it:
+#
+#     make image && sudo docker compose -f compose.standalone.yaml up -d
+#
+# Before the first start, as root (the same files deploy/install.sh writes):
+#
+#     install -d -m 0711 /etc/familytree
+#     install -d -m 0700 /srv/familytree
+#     install -d -m 0700 -o 65532 -g 65532 /srv/familytree/data
+#     install -d -m 0700 /srv/familytree/backups
+#     # site settings, not secret (see deploy/site.env.example):
+#     install -m 0644 deploy/site.env.example /etc/familytree/site.env
+#     editor /etc/familytree/site.env
+#     # the proxy secret, root only:
+#     (umask 077; printf 'FT_PROXY_SECRET=%s\n' "$(openssl rand -hex 32)" > /etc/familytree/proxy.env)
+#
+# and point the DNS A/AAAA records of FT_HOST (and FT_ALIAS_HOST, if set) at
+# this machine. Ports 80 and 443 must be reachable from the internet for the
+# certificate (HTTP-01 / TLS-ALPN-01).
+#
+# Settings read from the shell (all optional; the defaults are for real use):
+#   FT_HTTP_PORT=80  FT_HTTPS_PORT=443   host ports Caddy is published on
+#   FT_CADDY_TLS=acme                    or "internal": Caddy's own local CA
+#   FT_ETC_DIR=/etc/familytree           where site.env and proxy.env are
+#   FT_SRV_DIR=/srv/familytree           data/ is FT_SRV_DIR/data
+#   FT_CONTAINER=familytree              container name (the backup job's
+#                                        FT_CONTAINER must match)
+#   FT_IPV6=true                         IPv6 on the project network; see below
+#
+# IPv6 visitors. The app tells visitors apart by their address (sign-in and
+# invite limits, the admin's device list), and here only Caddy sees it. If the
+# project network had no IPv6, Docker would hand every IPv6 connection to
+# Caddy over IPv4 through its userland proxy, and all IPv6 visitors would
+# reach the app as ONE address (the network's gateway): one abuser could then
+# lock everybody on IPv6 out of joining. So the network below has IPv6
+# (Docker 27 or newer picks a private ULA prefix for it by itself; ip6tables
+# must be on, which is Docker's default). Only on a machine with IPv6 switched
+# off in the kernel, where such a network cannot be made, set FT_IPV6=false
+# (then there are no IPv6 visitors either). To check on a machine that has
+# IPv6: `docker network inspect familytree_default --format '{{.EnableIPv6}}'`
+# says true, and after signing in over IPv6 the device list (Admin) shows
+# your own IPv6 address, not an fd..::1 or 172.x.0.1 one. A network made
+# before this setting is not changed in place: `down`, then `up -d` again.
+#
+# A trial run on a machine whose 80/443 are taken (or without public DNS),
+# next to a live installation and apart from it: its own project (-p), its
+# own container names, its own scratch folders and other ports.
+#
+#     sudo FT_HTTP_PORT=8080 FT_HTTPS_PORT=8443 FT_CADDY_TLS=internal \
+#          FT_ETC_DIR=/srv/ft-trial/etc FT_SRV_DIR=/srv/ft-trial FT_CONTAINER=ft-trial \
+#          docker compose -p ft-trial -f compose.standalone.yaml up -d
+#     curl -k --resolve csaladfa.example.org:8443:127.0.0.1 \
+#          https://csaladfa.example.org:8443/healthz
+#
+# FT_CADDY_TLS=internal makes Caddy sign the certificates with its own local
+# CA (browsers warn; `-k` above, or trust the root kept in the caddy-data
+# volume, caddy/pki/authorities/local/root.crt). Caddy's redirects point at the
+# standard ports, so follow them by hand during such a trial. Afterwards:
+# `docker compose -p ft-trial -f compose.standalone.yaml down -v` (-v deletes
+# only that project's two caddy-* volumes; data/ is a bind mount and stays).
+name: familytree
+
+services:
+  familytree:
+    image: familytree:current
+    pull_policy: never
+    container_name: ${FT_CONTAINER:-familytree}
+    command: ["serve"]
+
+    # The same hardening as compose.yaml; keep the two in step.
+    user: "65532:65532"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m
+
+    mem_limit: 768m
+    memswap_limit: 768m
+    pids_limit: 128
+    cpus: 1.0
+
+    environment:
+      FT_DATA_DIR: /data
+      GOMEMLIMIT: 600MiB
+    env_file:
+      - ${FT_ETC_DIR:-/etc/familytree}/site.env
+      - ${FT_ETC_DIR:-/etc/familytree}/proxy.env
+
+    # No `ports:` on purpose. Caddy reaches the app on the project network as
+    # familytree:8080; nothing on the host or outside can.
+
+    volumes:
+      - type: bind
+        source: ${FT_SRV_DIR:-/srv/familytree}/data
+        target: /data
+        bind:
+          create_host_path: false
+
+    restart: unless-stopped
+    stop_grace_period: 20s
+
+    healthcheck:
+      test: ["CMD", "/familytree", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    # Official image, pinned by tag AND by the digest of its multi-platform
+    # index (caddy 2.11.9, released 2026-11-05).
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    container_name: ${FT_CONTAINER:-familytree}-caddy
+    depends_on:
+      - familytree
+
+    # Caddy runs as root INSIDE the container (it owns its certificate store),
+    # but with no capabilities at all: Docker lets a container bind ports
+    # below 1024 without CAP_NET_BIND_SERVICE.
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m
+
+    mem_limit: 256m
+    memswap_limit: 256m
+    pids_limit: 64
+    cpus: 0.5
+
+    # site.env gives FT_HOST and FT_ALIAS_HOST; proxy.env the secret header's
+    # value. FT_CADDY_TLS comes from the shell (see the trial run above).
+    env_file:
+      - ${FT_ETC_DIR:-/etc/familytree}/site.env
+      - ${FT_ETC_DIR:-/etc/familytree}/proxy.env
+    environment:
+      FT_CADDY_TLS: ${FT_CADDY_TLS:-acme}
+
+    ports:
+      - "${FT_HTTP_PORT:-80}:80"
+      - "${FT_HTTPS_PORT:-443}:443"
+
+    volumes:
+      - type: bind
+        source: ./deploy/caddy/Caddyfile
+        target: /etc/caddy/Caddyfile
+        read_only: true
+      - type: bind
+        source: ./deploy/www
+        target: /srv/familytree-www
+        read_only: true
+      # Certificates and ACME account (keep: Let's Encrypt rate-limits re-issues).
+      - caddy-data:/data
+      - caddy-config:/config
+
+    restart: unless-stopped
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  default:
+    # Keeps IPv6 visitors' own addresses (see "IPv6 visitors" above).
+    enable_ipv6: ${FT_IPV6:-true}
+
+volumes:
+  caddy-data:
+  caddy-config:

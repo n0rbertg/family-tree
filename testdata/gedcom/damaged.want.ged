@@ -1,0 +1,18 @@
+0 HEAD
+1 GEDC
+2 VERS 5.5.1
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Rezső /Lakatos/
+1 BIRT
+2 DATE 1 JAN 1900
+2 PLAC Pécs
+2 NOTE rendes szint
+1 NOTE vezérlőkarakter itt
+1 DEAT
+2 DATE 1950
+0 @F1@ FAM
+1 HUSB @I1@
+0 @I2@ INDI
+1 NAME Dezső /Lakatos/
+0 TRLR

@@ -1,0 +1,46 @@
+0 HEAD
+1 SOUR KEZZEL
+2 NAME Kézzel írt próbafájl
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 SUBM @U1@
+0 @U1@ SUBM
+1 NAME Török Ödön
+0 @I1@ INDI
+1 NAME Győző /Szűcs/
+2 GIVN Győző
+2 SURN Szűcs
+1 SEX M
+1 BIRT
+2 DATE 7 OCT 1921
+2 PLAC Hódmezővásárhely, Csongrád vármegye
+1 OCCU fűszerkereskedő
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Ágnes /Őri/
+2 GIVN Ágnes
+2 SURN Őri
+1 SEX F
+1 BIRT
+2 DATE ABT 1925
+2 PLAC Újfehértó, Szabolcs vármegye
+1 NOTE ÁRVÍZTŰRŐ TÜKÖRFÚRÓGÉP - nem, ez nem megy: csak árvíztűrő tükörfúrógép.
+2 CONT Édesanyja Ürögdi Éva, nagyapja Łukasz Kovač volt; a család Zsolnáról jött.
+2 CONT © Török Ödön, 21 °C, Straße, Čadca, Šaľa, žito.
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Ernő /Szűcs/
+2 GIVN Ernő
+2 SURN Szűcs
+1 SEX M
+1 FAMC @F1@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I3@
+1 MARR
+2 DATE 1947
+2 PLAC Hódmezővásárhely
+0 TRLR

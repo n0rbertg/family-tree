@@ -1,0 +1,40 @@
+0 HEAD
+1 SOUR FTM
+2 VERS 24.2
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 _CUSTOMHEAD megőrzendő
+2 _SUB alatta is
+0 _PLAC_DEFN
+1 PLAC Kőszeg
+2 _GOV KOSZEGJN87GJ
+0 @I1@ INDI
+1 NAME Piroska /Gál/
+1 _UID 0123456789ABCDEF0123456789ABCDEF
+1 _FSFTID LZ9K-44T
+1 _myTag kisbetűs egyedi címke
+1 FACT Balkezes
+2 TYPE Tulajdonság
+1 BIRT 
+2 DATE 1933
+2 _SDATE 1933-01-01
+2 SOUR @S1@
+3 DATA
+4 TEXT Szöveg a forrásból, négy szint mélyen.
+5 CONT Öt szint mélyen folytatva.
+1 OBJE
+2 FILE fenykep.jpg
+2 _PRIM Y
+2 _CROP
+3 TOP 10
+3 LEFT 20
+1 ZZZZ ismeretlen, de szabványos alakú címke
+1 EVEN  
+2 TYPE két szóköz az EVEN után (egy szóköznyi érték)
+0 @S1@ SOUR
+1 TITL Forrás
+0 @X_1-a.b@ _CUSTOMREC érték a rekord sorában
+1 _A 1
+0 TRLR

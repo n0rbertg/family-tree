@@ -1,0 +1,97 @@
+0 HEAD
+1 SOUR RootsMagic
+2 NAME RootsMagic
+2 VERS 10.0.5
+2 CORP RootsMagic, Inc.
+3 ADDR PO Box 495
+4 CONT Springville, UT 84663
+4 CONT USA
+3 PHON 1-800-ROOTSMAGIC
+3 WWW www.RootsMagic.com
+1 DEST RootsMagic
+1 DATE 2 DEC 2026
+1 FILE molnar-csalad.ged
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 _EVDEF Birth
+1 TYPE P
+1 TITL Birth
+1 ABBR Birth
+1 SENT [person] was born< [Date]>< [PlaceDetails]>< [Place]>.
+1 PLAC Y
+1 DATE Y
+1 DESC N
+0 _EVDEF Marriage
+1 TYPE F
+1 TITL Marriage
+1 ABBR Marriage
+1 SENT [couple] were married< [Date]>< [PlaceDetails]>< [Place]>.
+1 PLAC Y
+1 DATE Y
+1 DESC N
+0 @I1@ INDI
+1 NAME Zoltán /Molnár/
+2 GIVN Zoltán
+2 SURN Molnár
+1 SEX M
+1 _UID 3E2B4F6A8C1D4E7F9A0B1C2D3E4F5A6B7C8D
+1 CHAN
+2 DATE 28 NOV 2026
+1 BIRT
+2 DATE 9 SEP 1962
+2 PLAC Debrecen, Hajdú-Bihar, Magyarország
+2 SOUR @S1@
+3 PAGE Születési anyakönyv 1962/1184
+3 QUAY 3
+3 _TMPLT
+4 FIELD
+5 NAME Page
+5 VALUE Születési anyakönyv 1962/1184
+1 _FSFTID KW3B-N2X
+1 FAMC @F1@
+0 @I2@ INDI
+1 NAME Sándor /Molnár/
+2 GIVN Sándor
+2 SURN Molnár
+2 NSFX id.
+1 SEX M
+1 _UID 4F3C5A7B9D2E4F8A0B1C2D3E4F5A6B7C8D9E
+1 CHAN
+2 DATE 28 NOV 2026
+1 BIRT
+2 DATE CAL 1935
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Rozália /Fehér/
+2 GIVN Rozália
+2 SURN Fehér
+1 SEX F
+1 _UID 5A4D6B8C0E3F4A9B1C2D3E4F5A6B7C8D9E0F
+1 CHAN
+2 DATE 28 NOV 2026
+1 BIRT
+2 DATE FROM 1938 TO 1939
+1 FAMS @F1@
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 CHIL @I1@
+2 _FREL Birth
+2 _MREL Birth
+1 _UID 6B5E7C9D1F4A4B0C2D3E4F5A6B7C8D9E0F1A
+1 MARR
+2 DATE 20 MAY 1960
+2 PLAC Debrecen, Hajdú-Bihar, Magyarország
+0 @S1@ SOUR
+1 ABBR Debreceni állami anyakönyvek
+1 TITL Debreceni állami anyakönyvek, születések
+1 _SUBQ Debreceni állami anyakönyvek
+1 _BIBL Debreceni állami anyakönyvek, születések. Hajdú-Bihar Megyei Levéltár.
+1 _TMPLT
+2 TID 0
+2 FIELD
+3 NAME Footnote
+3 VALUE Debreceni állami anyakönyvek, születések
+0 TRLR

@@ -1,0 +1,315 @@
+/*
+ * The look of the site's own screens: the design tokens
+ * (src/styles/tokens.css) and the two self-hosted fonts with their same-size
+ * stand-ins.
+ *
+ * The short names below (--paper, --ink …) are what the earliest screens
+ * (sign-in, home) were written with; they are now only other names for the
+ * tokens, so those screens take the same look without being touched. New
+ * code uses the tokens themselves.
+ */
+
+/* The token contract (the tree view takes its look from it too). */
+@import './styles/tokens.css';
+/* Literata and Source Sans 3: latin and latin-ext only, font-display: swap. */
+@import './styles/fonts/literata.css';
+@import './styles/fonts/source-sans-3.css';
+@import './styles/fonts/fallbacks.css';
+/* Icons, room for the focus ring, visually hidden text, messages and form fields. */
+@import './styles/shared.css';
+
+:root {
+  --paper: var(--color-bg);
+  --card: var(--color-surface);
+  --field: var(--color-field);
+  --ink: var(--color-text);
+  --ink-soft: var(--color-text-soft);
+  --rule: var(--color-border);
+  --leaf: var(--color-action);
+  --bark: var(--color-border-strong);
+  --action: var(--color-action);
+  --on-action: var(--color-on-action);
+  --danger: var(--color-danger);
+  --focus: var(--color-focus);
+
+  --font-serif: var(--font-heading);
+  --font-sans: var(--font-body);
+
+  /* --target comes from the tokens: never under 56 px, for unsteady hands. */
+  --radius: var(--radius-control);
+  --space: 1.5rem;
+  --card-pad: 2rem;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 18 px at text size A, 22 px at A+ (the account's "textSize": "large"). */
+html {
+  font-size: var(--text-root);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-body);
+  line-height: var(--leading-body);
+}
+
+noscript p {
+  margin: 1rem;
+  text-align: center;
+}
+
+/* What index.html holds until the app has started. Hidden for the first
+   seconds (a slow connection is not a failure), then shown: the app never
+   started. src/main.ts shows it at once when it knows that already (a
+   browser that lacks what the app needs, an error before the first screen). */
+.start-failed {
+  max-width: 34rem;
+  margin: 2rem auto;
+  padding: 1.5rem var(--card-pad);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  animation: start-failed-appear 0s 6s both;
+}
+
+.start-failed[data-now] {
+  animation: none;
+}
+
+.start-failed h1 {
+  font-size: 1.5rem;
+}
+
+.start-failed section + section {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.start-failed .reload {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: 0.5rem 1.5rem;
+  border: 2px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-control-bg);
+  color: var(--color-control-text);
+  font-weight: var(--font-weight-strong);
+  text-decoration: none;
+}
+
+/* With scripts switched off, <noscript> says why; this would only confuse. */
+@media (scripting: none) {
+  .start-failed {
+    display: none;
+  }
+}
+
+@keyframes start-failed-appear {
+  from {
+    visibility: hidden;
+  }
+
+  to {
+    visibility: visible;
+  }
+}
+
+@media (width <= 30rem) {
+  :root {
+    --space: 1rem;
+    --card-pad: 1.25rem;
+  }
+}
+
+/* --- the pieces of a screen ------------------------------------------------ */
+
+h1 {
+  margin: 0 0 1rem;
+  font-family: var(--font-serif);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+/* Headings are focused by the page when a screen changes, not by the user. */
+h1:focus {
+  outline: none;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+.lead {
+  font-size: 1.15rem;
+}
+
+.quiet {
+  color: var(--ink-soft);
+}
+
+.error {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--danger);
+  border-radius: var(--radius);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.note {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.section {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: 0.5rem 1.5rem;
+  border: 2px solid var(--action);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--action);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--action);
+  color: var(--on-action);
+}
+
+/* The one thing to do on a page. */
+.btn-big {
+  flex-wrap: wrap;
+  gap: 0 0.4em;
+  width: 100%;
+  min-height: 5.5rem;
+  padding: 0.75rem 1rem;
+  font-size: clamp(1.35rem, 6vw, 1.6rem);
+}
+
+/* Words of a big button that stay together when the button needs two lines. */
+.btn-big > span {
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  cursor: progress;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  margin: 1.25rem 0;
+}
+
+.field label,
+.field legend {
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--target);
+  padding: 0.5rem 0.8rem;
+  border: 2px solid var(--ink-soft);
+  border-radius: 0.6rem;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+}
+
+.input-short {
+  width: 9rem;
+}
+
+fieldset.field {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field legend {
+  padding: 0;
+  margin-bottom: 0.35rem;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* A radio button or a check box with its words: the whole box is the target. */
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: 0.25rem 1.1rem 0.25rem 0.9rem;
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--field);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.option input {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--action);
+}
+
+.option:has(input:checked) {
+  border-color: var(--action);
+}
+
+.option:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}

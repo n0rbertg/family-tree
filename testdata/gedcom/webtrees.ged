@@ -1,0 +1,84 @@
+0 HEAD
+1 SOUR webtrees
+2 NAME webtrees
+2 VERS 2.2.1
+1 DEST DISKETTE
+1 DATE 2 DEC 2026
+2 TIME 19:22:40
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 FILE csalad.ged
+1 LANG Hungarian
+1 SUBM @X1@
+0 @X1@ SUBM
+1 NAME Balogh Csaba
+0 @X2@ INDI
+1 NAME Mária /Nagy/
+2 TYPE birth
+2 GIVN Mária
+2 SURN Nagy
+2 _MARNM Mária /Kovács/
+1 SEX F
+1 BIRT
+2 DATE 12 JUN 1950
+2 PLAC Szeged, Csongrád-Csanád, Magyarország
+3 MAP
+4 LATI N46.253
+4 LONG E20.14824
+1 RESI
+2 ADDR Tisza Lajos körút 54.
+3 CONT 6720 Szeged
+2 EMAIL nagy.maria@@example.hu
+1 FAMS @X5@
+1 OBJE @X20@
+1 NOTE Tanítónő volt a Dugonics téri iskolában. Minden nyáron a Balatonra vitte az osz
+2 CONC tályát, és a régi tanítványai még évtizedekkel később is felkeresték.
+2 CONT
+2 CONT Kedvenc mondása: „Aki tanul, az gyarapszik.”
+1 _UID 6F1D2A7E9C3B4D5E8F0A1B2C3D4E5F60A1B2
+1 CHAN
+2 DATE 30 NOV 2026
+3 TIME 08:15:27
+2 _WT_USER csaba
+0 @X3@ INDI
+1 NAME Gyula /Kovács/
+2 TYPE birth
+2 GIVN Gyula
+2 SURN Kovács
+1 SEX M
+1 BIRT
+2 DATE ABT 1947
+1 DEAT Y
+1 FAMS @X5@
+1 _UID 0A9B8C7D6E5F40312233445566778899AABB
+1 CHAN
+2 DATE 30 NOV 2026
+3 TIME 08:16:02
+2 _WT_USER csaba
+0 @X4@ INDI
+1 NAME Zsuzsanna /Kovács/
+2 TYPE birth
+2 GIVN Zsuzsanna
+2 SURN Kovács
+1 SEX F
+1 BIRT
+2 DATE 1975
+1 FAMC @X5@
+1 _UID 1122334455667788990011223344556677AB
+0 @X5@ FAM
+1 HUSB @X3@
+1 WIFE @X2@
+1 MARR
+2 DATE 1973
+2 PLAC Szeged, Csongrád-Csanád, Magyarország
+1 CHIL @X4@
+1 _UID 99887766554433221100FFEEDDCCBBAA9988
+0 @X20@ OBJE
+1 FILE media/nagy_maria_erettsegi.jpg
+2 FORM jpg
+3 TYPE photo
+2 TITL Érettségi tabló, 1968
+1 _UID 5566778899AABBCCDDEEFF00112233445566
+0 TRLR

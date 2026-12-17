@@ -1,0 +1,33 @@
+0 HEAD
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 @N1@ NOTE Első sor a rekord sorában,
+1 CONC  folytatás szóközzel az elején.
+1 CONT Második sor.
+1 CONT
+1 CONT Negyedik sor egy üres után.
+0 @I1@ INDI
+1 NAME Hosszúnevű Árvíztűrő Tükörfúró /Nagykőrösi-Kiskunfélegy
+2 CONC házi/
+2 GIVN Hosszúnevű Árvíztűrő Tükörfúró
+1 NOTE szó kö
+2 CONC zepén törve, szóköz a végén 
+2 CONC és utána.
+1 NOTE e-mail: valaki@
+2 CONC @example.hu (a kukac a törésnél)
+1 NOTE
+2 CONT Üres első sor után szöveg.
+1 NOTE   három szóközzel kezdődik
+2 CONT   és a folytatás is
+1 NOTE Csak CONT-ok:
+2 CONT
+2 CONT
+1 NOTE @N1@
+1 NOTE CONC a többi sor között is:
+2 SOUR @S1@
+2 CONC  ez is a szöveg része.
+0 @S1@ SOUR
+1 TITL Forrás
+0 TRLR

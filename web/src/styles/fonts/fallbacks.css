@@ -1,0 +1,70 @@
+/*
+ * Stand-ins for the two web fonts while they load (font-display: swap): a
+ * font every computer already has, scaled to the same width and given the
+ * same ascent and descent, so that a line keeps its length and its height
+ * when the real font arrives and nothing on the page jumps.
+ *
+ * Arial and Times New Roman (Windows, macOS) and their metric twins
+ * Liberation Sans and Liberation Serif (Linux) have the same metrics, so one
+ * set of numbers serves all of them. The numbers are measured, not guessed:
+ * e2e/fonts.spec.ts (`make e2e SPEC=fonts`) sets a Hungarian sample in the
+ * web font and in its stand-in and fails when their widths differ by more
+ * than 1.5 % or their ascent or descent by more than 1 px at 100 px; it
+ * writes what it measured to <E2E_OUT>/fonts/fallbacks.json.
+ *
+ * One face per weight range: the bold of the system font for 550 and up.
+ */
+
+/* Literata 500 (years) ~ Times New Roman Regular. */
+@font-face {
+  font-family: 'Literata Fallback';
+  font-style: normal;
+  font-weight: 100 549;
+  src:
+    local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'),
+    local('LiberationSerif');
+  size-adjust: 115.57%;
+  ascent-override: 101.84%;
+  descent-override: 26.65%;
+  line-gap-override: 0%;
+}
+
+/* Literata 600 (names, headings) ~ Times New Roman Bold. */
+@font-face {
+  font-family: 'Literata Fallback';
+  font-style: normal;
+  font-weight: 550 900;
+  src:
+    local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Liberation Serif Bold'),
+    local('LiberationSerif-Bold');
+  size-adjust: 112.59%;
+  ascent-override: 104.53%;
+  descent-override: 27.35%;
+  line-gap-override: 0%;
+}
+
+/* Source Sans 3 at 450 (text) ~ Arial Regular. */
+@font-face {
+  font-family: 'Source Sans 3 Fallback';
+  font-style: normal;
+  font-weight: 100 549;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  size-adjust: 90.84%;
+  ascent-override: 112.73%;
+  descent-override: 44.03%;
+  line-gap-override: 0%;
+}
+
+/* Source Sans 3 at 600 (buttons, labels) ~ Arial Bold. */
+@font-face {
+  font-family: 'Source Sans 3 Fallback';
+  font-style: normal;
+  font-weight: 550 900;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  size-adjust: 87.82%;
+  ascent-override: 116.61%;
+  descent-override: 45.55%;
+  line-gap-override: 0%;
+}

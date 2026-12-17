@@ -1,0 +1,236 @@
+/*
+ * The admin area's shared look (screens/admin, components/admin): the same
+ * tokens, cards and buttons as the family's screens (src/styles),
+ * plain and calm, one task per page. Lists of things become stacked cards,
+ * so that every page works on a 390 px phone. Every value is a token.
+ */
+
+.adm-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+}
+
+.adm-page h1 {
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.adm-page h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-heading);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.adm-page h3 {
+  margin: 0;
+  font-size: var(--text-subheading);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.adm-page p {
+  margin: 0;
+}
+
+.adm-lead {
+  font-size: var(--text-lead);
+}
+
+.adm-soft {
+  color: var(--color-text-soft);
+}
+
+/* A part of a page with its own heading. */
+.adm-section {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: var(--border-width-rule) solid var(--color-border);
+}
+
+/* Lists of cards: accounts, devices, notices, the sections of the home. */
+.adm-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-card {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-rule) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.adm-card[data-state='off'] {
+  border-style: dashed;
+  border-color: var(--color-border-quiet);
+}
+
+.adm-card[data-unread='true'] {
+  border: var(--border-width) solid var(--color-action);
+}
+
+/* A short label in words ("Új", "Letiltva"): a frame that is not a button
+   (dashed, so it does not look pressable), never colour alone. */
+.adm-tag {
+  justify-self: start;
+  padding: 0 var(--space-2);
+  border: var(--border-width-rule) dashed var(--color-border-strong);
+  border-radius: var(--radius-chip);
+  font-weight: var(--font-weight-strong);
+}
+
+.adm-facts {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+/* On a phone every button of a row takes the whole width, one under the other. */
+@media (max-width: 699px) {
+  .adm-actions > .d-btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* The link up to the page above ("Fiókok és meghívók"). */
+.adm-up {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-2);
+  min-height: var(--target);
+  color: var(--color-text);
+  font-weight: var(--font-weight-strong);
+}
+
+/* A question before something that is hard to take back. */
+.adm-confirm {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-danger);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.adm-confirm > p:first-child {
+  font-weight: var(--font-weight-strong);
+}
+
+/* Fields of the admin forms: d-field / d-input (styles/shared.css), one per row. */
+.adm-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.adm-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.adm-hint {
+  color: var(--color-text-soft);
+}
+
+/* The radio of a role with its sentence under the name. */
+.adm-choice {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.adm-choice .d-option {
+  align-items: flex-start;
+  width: 100%;
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+.adm-choice .d-option input {
+  margin-top: 0.15em;
+}
+
+.adm-choice-text {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.adm-choice-text > :first-child {
+  font-weight: var(--font-weight-strong);
+}
+
+.adm-choice-text > :last-child {
+  font-weight: var(--font-weight-body);
+}
+
+.adm-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: var(--font-weight-strong);
+}
+
+/* What a page shows; hidden (not removed) while the admin password is asked
+   for, so that nothing typed is lost. */
+.adm-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.adm-content[hidden] {
+  display: none;
+}
+
+/* Printing the share sheet of an invite: the sheet alone, at the top of the
+   paper (ShareSheet.svelte says what of it is printed). */
+@media print {
+  body:has([data-share]) * {
+    visibility: hidden;
+  }
+
+  body:has([data-share]) [data-share],
+  body:has([data-share]) [data-share] * {
+    visibility: visible;
+  }
+
+  body:has([data-share]) [data-share] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  body:has([data-share]) main {
+    overflow: visible;
+  }
+}

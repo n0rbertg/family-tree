@@ -1,0 +1,33 @@
+# Build context = repository root. Keep it small and free of host-only files.
+.git
+.gitignore
+.dockerignore
+Dockerfile
+Makefile
+compose.yaml
+*.md
+docs/
+deploy/
+scripts/
+out/
+
+# Frontend: dependencies and build output are produced inside the builder.
+**/node_modules/
+web/dist/
+web/test-results/
+web/.vite/
+
+# A locally built frontend must never leak into the image; only the placeholder
+# that keeps the directory in git is sent.
+internal/webui/dist/*
+!internal/webui/dist/.placeholder
+
+# Local environment and secrets, at ANY depth. A pattern without "**/" matches
+# only at the root of the context (unlike .gitignore), and Vite would read a
+# web/.env* file at build time. Checked by scripts/check-context.sh
+# (`make context-check`, part of `make test`); the Dockerfile also stops if
+# such a file reaches a build stage.
+**/.env
+**/.env.*
+**/*.env
+**/*.local

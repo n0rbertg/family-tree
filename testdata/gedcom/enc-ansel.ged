@@ -1,0 +1,46 @@
+0 HEAD
+1 SOUR KEZZEL
+2 NAME Kâezzel âirt prâobafâajl
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR ANSEL
+1 SUBM @U1@
+0 @U1@ SUBM
+1 NAME Tèorèok èOdèon
+0 @I1@ INDI
+1 NAME Gyîozîo /Szîucs/
+2 GIVN Gyîozîo
+2 SURN Szîucs
+1 SEX M
+1 BIRT
+2 DATE 7 OCT 1921
+2 PLAC Hâodmezîovâasâarhely, Csongrâad vâarmegye
+1 OCCU fîuszerkereskedîo
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME âAgnes /îOri/
+2 GIVN âAgnes
+2 SURN îOri
+1 SEX F
+1 BIRT
+2 DATE ABT 1925
+2 PLAC âUjfehâertâo, Szabolcs vâarmegye
+1 NOTE âARVâIZTîURîO TèUKèORFâURâOGâEP - nem, ez nem megy: csak âarvâiztîurîo tèukèorfâurâogâep.
+2 CONT âEdesanyja èUrèogdi âEva, nagyapja ¡ukasz Kovaéc volt; a csalâad Zsolnâarâol jèott.
+2 CONT Ã Tèorèok èOdèon, 21 ÀC, StraÏe, éCadca, éSaéla, ézito.
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Ernîo /Szîucs/
+2 GIVN Ernîo
+2 SURN Szîucs
+1 SEX M
+1 FAMC @F1@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I3@
+1 MARR
+2 DATE 1947
+2 PLAC Hâodmezîovâasâarhely
+0 TRLR

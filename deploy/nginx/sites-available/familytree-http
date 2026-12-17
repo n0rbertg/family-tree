@@ -1,0 +1,32 @@
+# familytree-managed (installed by deploy/install.sh; source: deploy/nginx/sites-available/familytree-http)
+# familytree-variant: http
+# ============================================================================
+# Családfa / Family Tree: the vhost as it is BEFORE the certificate exists.
+#
+# `install.sh nginx-http` installs this file as sites-available/familytree so
+# Let's Encrypt can validate the site's names over http-01. `install.sh nginx-https`
+# then replaces it with the full vhost (deploy/nginx/sites-available/familytree),
+# whose :80 server is the same block as the one below.
+#
+# Needs conf.d/30-familytree.conf (the ft_access log format) and
+# snippets/familytree-acme.conf.
+# ============================================================================
+
+# ---- :80, every name: ACME challenges, everything else to HTTPS ------------
+server {
+    listen 80;
+    listen [::]:80;
+
+    server_name @@FT_SERVER_NAMES@@;
+
+    access_log /var/log/nginx/familytree/access.log ft_access;
+    error_log  /var/log/nginx/familytree/error.log;
+
+    include snippets/familytree-acme.conf;
+
+    # A `return` inside location /, never at server level: a server-level
+    # return would also swallow the ACME location above.
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}

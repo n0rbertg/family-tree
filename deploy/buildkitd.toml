@@ -1,0 +1,10 @@
+# BuildKit config for the dedicated "familytree" buildx builder.
+# Keeps this project's build cache small and makes BuildKit garbage-collect
+# its OWN cache before the disk gets tight. It applies to this builder only:
+# the default Docker builder and every other image on the machine are left
+# alone.
+[worker.oci]
+  gc = true
+  reservedSpace = "500MB"
+  maxUsedSpace = "3GB"
+  minFreeSpace = "4GB"

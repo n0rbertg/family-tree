@@ -1,0 +1,183 @@
+# familytree-managed (installed by deploy/install.sh; source: deploy/nginx/sites-available/familytree)
+# familytree-variant: https
+# ============================================================================
+# Családfa / Family Tree: the site (@@FT_HOST@@ below) and, optionally, a
+# second, English address that forwards to it (@@FT_ALIAS_HOST@@).
+#
+# A template: `install.sh` fills in the names from /etc/familytree/site.env
+# and leaves out the forwarding server when there is no alias name. See
+# `install.sh render` for the result.
+#
+#   browser --TLS--> nginx (this file) --> 127.0.0.1:8787 --> container :8080
+#
+# Needs, from the same installer:
+#   conf.d/30-familytree.conf             ft_* maps, zones, log format
+#   snippets/familytree-{acme,tls,headers,proxy}.conf
+#   /etc/familytree/nginx-proxy-secret.conf   root 0600, the secret header
+#   /etc/familytree/www/50x.html              the "restarting" page
+#   /etc/letsencrypt/live/familytree/         certificate for every name
+#   /var/log/nginx/familytree/                log folder
+# Until the certificate exists the installer puts familytree-http (the :80
+# server alone) in this file's place.
+#
+# nginx 1.24: `listen 443 ssl http2;` (`http2 on;` needs 1.25.1).
+#
+# Route contract with the app (internal/httpd); change both together:
+#   POST /api/join            invite redemption     rate limited here
+#   POST /api/media/upload    photo upload          32 MB body, long timeouts
+#   POST /api/admin/import    tree import           32 MB body, long timeouts
+#   GET  /api/admin/export    tree / ZIP download   streamed, not buffered
+#   GET  /api/media/...       photos                streamed, not buffered
+#   everything else           1 MB body, defaults
+# ============================================================================
+
+# ---- :80, every name: ACME challenges, everything else to HTTPS ------------
+server {
+    listen 80;
+    listen [::]:80;
+
+    server_name @@FT_SERVER_NAMES@@;
+
+    access_log /var/log/nginx/familytree/access.log ft_access;
+    error_log  /var/log/nginx/familytree/error.log;
+
+    include snippets/familytree-acme.conf;
+
+    # A `return` inside location /, never at server level: a server-level
+    # return would also swallow the ACME location above.
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# @@FT_ALIAS_BEGIN@@
+# ---- :443 alias: forward to the one real site, in English -------------------
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+
+    server_name @@FT_ALIAS_HOST@@;
+
+    access_log /var/log/nginx/familytree/access.log ft_access;
+    error_log  /var/log/nginx/familytree/error.log;
+
+    ssl_certificate     /etc/letsencrypt/live/familytree/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/familytree/privkey.pem;
+    include snippets/familytree-tls.conf;
+
+    location / {
+        include snippets/familytree-headers.conf;
+        add_header X-Robots-Tag    "noindex, nofollow" always;
+        add_header Referrer-Policy "no-referrer" always;
+        add_header Cache-Control   "no-store" always;
+        # 302, not 301: browsers cache a 301 for good, and which address
+        # forwards where is a choice that may still change.
+        return 302 https://@@FT_HOST@@$ft_en_uri;
+    }
+}
+# @@FT_ALIAS_END@@
+
+# ---- :443 the site -------------------------------------------------------------
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+
+    server_name @@FT_HOST@@;
+
+    access_log /var/log/nginx/familytree/access.log ft_access;
+    error_log  /var/log/nginx/familytree/error.log;
+
+    ssl_certificate     /etc/letsencrypt/live/familytree/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/familytree/privkey.pem;
+    include snippets/familytree-tls.conf;
+
+    include snippets/familytree-headers.conf;
+
+    # Small by default; raised only in the two locations that need it.
+    client_max_body_size 1m;
+
+    # The app is on loopback: if it does not accept at once it is restarting.
+    proxy_connect_timeout 5s;
+
+    # The app sends text assets uncompressed unless it says otherwise; nginx
+    # compresses them here. Photos and ZIP downloads are not in the list.
+    # Response bodies never carry a session secret (the session is an HttpOnly
+    # cookie), so compressing them gives a BREACH-style attacker nothing.
+    gzip on;
+    gzip_vary on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/css application/javascript text/javascript application/json
+               application/manifest+json image/svg+xml text/plain;
+
+    # nginx's own "cannot reach the app" answers get a calm bilingual page.
+    # Only nginx-made 502/503/504 are replaced (proxy_intercept_errors is off),
+    # so the app's own 503 from /healthz passes through untouched.
+    error_page 502 503 504 /ft-unavailable.html;
+    location = /ft-unavailable.html {
+        internal;
+        alias /etc/familytree/www/50x.html;
+        charset utf-8;
+        include snippets/familytree-headers.conf;
+        add_header Cache-Control           "no-store" always;
+        add_header Retry-After             "30" always;
+        add_header X-Robots-Tag            "noindex, nofollow" always;
+        add_header X-Content-Type-Options  "nosniff" always;
+        add_header Referrer-Policy         "no-referrer" always;
+        # The page is one static file with an inline <style> and no script.
+        add_header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
+    }
+
+    # Everything not listed below: pages, assets, the JSON API.
+    location / {
+        include snippets/familytree-proxy.conf;
+    }
+
+    # Invite redemption (and anything under it): 30 r/m per address, burst 20.
+    location ^~ /api/join {
+        limit_req zone=ft_join burst=20 nodelay;
+        limit_req_status 429;
+        include snippets/familytree-proxy.conf;
+    }
+
+    # Photo upload. The body is buffered by nginx first (proxy_request_buffering
+    # stays on), so a slow phone connection never ties up the app's single
+    # decode slot; the limit_conn pair bounds what that buffering can put on
+    # disk (see conf.d/30-familytree.conf).
+    location = /api/media/upload {
+        client_max_body_size 32m;
+        client_body_timeout  120s;
+        proxy_send_timeout   180s;
+        proxy_read_timeout   180s;
+        limit_conn ft_bigbody_addr 4;
+        limit_conn ft_bigbody_all  8;
+        limit_conn_status 429;
+        include snippets/familytree-proxy.conf;
+    }
+
+    # Tree import (admin). Same shape as upload.
+    location = /api/admin/import {
+        client_max_body_size 32m;
+        client_body_timeout  120s;
+        proxy_send_timeout   180s;
+        proxy_read_timeout   180s;
+        limit_conn ft_bigbody_addr 4;
+        limit_conn ft_bigbody_all  8;
+        limit_conn_status 429;
+        include snippets/familytree-proxy.conf;
+    }
+
+    # Tree / ZIP export (admin): streamed straight through. With buffering on,
+    # nginx would spool a slow download to /var/lib/nginx/proxy, up to 1 GB.
+    location ^~ /api/admin/export {
+        proxy_buffering off;
+        proxy_read_timeout 300s;
+        include snippets/familytree-proxy.conf;
+    }
+
+    # Photos and thumbnails: streamed, nothing spooled to disk.
+    location ^~ /api/media/ {
+        proxy_buffering off;
+        include snippets/familytree-proxy.conf;
+    }
+}

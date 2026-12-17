@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>%hu:site.name% · %en:site.name%</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <!-- What stands here until the app has started (src/main.ts takes it
+         away just before it draws the page). If the app never starts (a
+         browser too old for it, a broken download) it shows after a few
+         seconds, by a stylesheet rule (src/app.css, .start-failed): no
+         script and no inline style, so the strict CSP holds. -->
+    <div id="app">
+      <div class="start-failed" id="start-failed">
+        <section lang="hu">
+          <h1>%hu:common.startFailed%</h1>
+          <p>%hu:common.startFailed.lead%</p>
+        </section>
+        <section lang="en">
+          <h1>%en:common.startFailed%</h1>
+          <p>%en:common.startFailed.lead%</p>
+        </section>
+        <p><a class="reload" href="">%hu:common.reload% / %en:common.reload%</a></p>
+      </div>
+    </div>
+    <noscript>
+      <p lang="hu">%hu:common.noscript%</p>
+      <p lang="en">%en:common.noscript%</p>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

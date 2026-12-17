@@ -1,0 +1,225 @@
+/*
+ * Design tokens: everything a screen looks like, as custom properties.
+ *
+ * This file is the token contract. The names are fixed: components use
+ * these and no colour, font or size of their own. The look is called "Papír
+ * és tinta" (paper and ink): cream paper, brown-black ink, one bottle-green
+ * accent, warm and calm, with serif headings and names.
+ *
+ * tests/token-contract.test.ts fails when a name is missing or unknown, when
+ * a value breaks one of the limits below, and when the numbers of the tree
+ * cards differ from the defaults in src/lib/tree/card-metrics.ts.
+ *
+ * Hard limits that no value may break (the site is made for readers of
+ * every age, the oldest included):
+ * text is at least 18 px, text has a contrast of at least 7:1, everything
+ * that is pressed is at least 56 px, the dead are marked by a dagger and
+ * years and never by fading.
+ */
+:root {
+  /* --- colours, by role --------------------------------------------------- */
+  /* Paper: the page behind everything. */
+  --color-bg: #f2e9d6;
+  /* A lighter sheet lying on it: panels, sheets, the bar, form cards. */
+  --color-surface: #fcf8ee;
+  /* The chosen one of several (straw): a chosen option, the chosen half of a switch, a suggestion. */
+  --color-surface-strong: #f8e9c0;
+  /* Where one writes: the whitest paper of the page. */
+  --color-field: #fffefa;
+  /* Ink: brown-black. 14.2:1 on the page, 16.9:1 in a field. */
+  --color-text: #26190f;
+  /* Second-rank text (years, hints): the same ink, thinned. 9.2:1 on the page. */
+  --color-text-soft: #4b382a;
+  /* Hair lines between areas. Decoration: nothing depends on it. */
+  --color-border: #a8906b;
+  /* Frames of what is pressed or typed into: ink, one tone lighter than text (7.4:1). */
+  --color-border-strong: #5c4534;
+  /* Frames of what may be pressed but is not an action: relatives' chips,
+     quiet buttons, the dotted frame of a switched-off button (3.5:1). */
+  --color-border-quiet: #8f7758;
+  /* The one accent, bottle green: the main action of a screen (Mentés), what
+     is chosen, the person the tree is centred on, every "+ add" place. */
+  --color-action: #1e4d3f;
+  --color-on-action: #fffaf0;
+  /* Oxblood: problems and destructive actions only, always with a word. */
+  --color-danger: #8c1c13;
+  /* Keyboard focus ring: fountain-pen blue, the one colour that is nowhere else. */
+  --color-focus: #1b4b9b;
+  /* The always-visible bar (top bar, phone strip and bottom bar), ruled off in ink. */
+  --color-bar-bg: #fcf8ee;
+  --color-bar-text: #26190f;
+  --color-bar-border: #5c4534;
+  /* The chosen half of a switch (Magyar | English, A | A+): straw, as every
+     chosen thing; the component adds a green frame and bold words. */
+  --color-toggle-on-bg: #f8e9c0;
+  --color-toggle-on-text: #26190f;
+  /* Ordinary buttons: white paper, ink frame. */
+  --color-control-bg: #fffefa;
+  --color-control-text: #26190f;
+  --color-control-border: #5c4534;
+  /* A button that cannot be pressed now: dotted frame (3:1 or more), softer words
+     (still 7.8:1 on the page: it has no fill of its own). */
+  --color-control-off-text: #554233;
+  --color-control-off-border: #8f7758;
+  /* Initials where there is no photo: the mid-tone of a sepia print. */
+  --color-avatar-bg: #cdb68c;
+  --color-avatar-text: #26190f;
+  /* Behind a sheet that covers the tree on a phone. */
+  --color-scrim: rgb(38 25 15 / 0.5);
+
+  /* --- fonts ---------------------------------------------------------------- */
+  /* Self-hosted (src/styles/fonts/), each followed by a local face with the
+     same metrics (fallbacks.css), so that nothing moves when the font arrives. */
+  --font-heading: 'Literata Variable', 'Literata Fallback', Georgia, 'Times New Roman', serif;
+  --font-body:
+    'Source Sans 3 Variable', 'Source Sans 3 Fallback', system-ui, 'Segoe UI', Roboto, Arial,
+    sans-serif;
+  /* Names of people, wherever they are: the cards of the tree (measured by
+     script, so read by card-metrics.ts too), chips, panel, peek bar. */
+  --font-tree: 'Literata Variable', 'Literata Fallback', Georgia, 'Times New Roman', serif;
+  /* A little above regular: Source Sans is fine-drawn. */
+  --font-weight-body: 450;
+  --font-weight-strong: 600;
+  --font-weight-heading: 600;
+
+  /* --- type scale ------------------------------------------------------------- */
+  /* The size of 1rem: 18 px at text size A. The A+ value is in the block below. */
+  --text-root: 112.5%;
+  /* Everything else is in rem and never under 1rem. Source Sans 3 has a
+     small x-height, so what is read is set at 19.8 px. */
+  --text-body: 1.1rem;
+  --text-control: 1.1rem;
+  --text-bar: 1.1rem;
+  --text-lead: 1.2rem;
+  --text-subheading: 1.15rem;
+  --text-heading: 1.5rem;
+  /* 36 px: "Rokon hozzáadása" and a usual full name stay on one line on a 390 px phone. */
+  --text-title: 2rem;
+  --leading-body: 1.5;
+  --leading-tight: 1.2;
+
+  /* --- spacing ---------------------------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  /* --- sizes ------------------------------------------------------------------ */
+  /* The smallest thing anybody has to hit: 56 px at A, 66 px at A+. */
+  --target: max(56px, 3rem);
+  /* The side panel beside the tree on a wide screen. The tree keeps 920 px
+     (TreeView shows one generation less under 900 px), the panel takes what
+     is over, from 340 to 400 px: 360 px in a 1280 px window. */
+  --panel-width: clamp(340px, 100vw - 920px, 400px);
+  /* The widest a page of text or a form gets. */
+  --page-width: 44rem;
+  /* Padding inside panels, sheets and form cards. */
+  --pad-panel: 1rem;
+  --pad-card: 1.5rem;
+  /* Photos and initials: in a chip, in the phone's peek bar, in the side panel, on the person page. */
+  --avatar-chip: 2.5rem;
+  --avatar-peek: 3rem;
+  --avatar-panel: 5rem;
+  /* The portrait of the person page, upright like a cabinet photograph (x 1.25 high). */
+  --avatar-page: 12rem;
+
+  /* --- shapes ----------------------------------------------------------------- */
+  --radius-control: 0.5rem;
+  --radius-chip: 0.5rem;
+  --radius-field: 0.4rem;
+  --radius-panel: 0.6rem;
+  /* Photographs keep their corners, only softened. */
+  --radius-avatar: 10%;
+  --border-width: 2px;
+  --border-width-rule: 1px;
+  /* A second ruled line inside the bar, above its border: the double rule of a ledger head. */
+  --shadow-bar: inset 0 -2px 0 0 #fcf8ee, inset 0 -3px 0 0 #5c4534;
+  --shadow-panel: 0 10px 22px -12px rgb(38 25 15 / 0.35);
+  --shadow-raised: 0 -3px 14px rgb(38 25 15 / 0.16);
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 3px;
+
+  /* --- the tree: paint ---------------------------------------------------------- */
+  --tree-bg: #f2e9d6;
+  /* The mount of a photograph: lighter than the page, with a drawn edge (3.5:1 on the page). */
+  --tree-card-bg: #fdfaf1;
+  --tree-card-border: #8f7758;
+  /* Widths of lines in the tree are plain numbers (SVG user units = px at zoom 1). */
+  --tree-card-border-width: 1.5;
+  /* The person the tree is centred on: a frame more than three times as thick, green, on straw. */
+  --tree-focus-bg: #f8e9c0;
+  --tree-focus-border: #1e4d3f;
+  --tree-focus-border-width: 5;
+  /* Card under the pointer; keyboard focus on a card (dashed, 5 px). */
+  --tree-hover-border: #3b2a1e;
+  --tree-keyboard-border: #26190f;
+  /* Name and years on a card: 16.4:1 and 12.4:1 on the card. */
+  --tree-name: #26190f;
+  --tree-years: #3f2e22;
+  /* Lines between parents and children: quieter than the text (4.7:1), so the cards lead. */
+  --tree-line: #7a634f;
+  --tree-line-soft: #7a634f;
+  --tree-line-width: 2;
+  /* Dashed "+ Apa hozzáadása" cards and the "?" of an unknown partner: a
+     sheet of paper outlined in the accent, green words (9.1:1). */
+  --tree-ghost-bg: #fcf8ee;
+  --tree-ghost-border: #1e4d3f;
+  --tree-ghost-text: #1e4d3f;
+  /* Initials where there is no photo (set in the names' font, 0.38 of the photo's side). */
+  --tree-avatar-bg: #cdb68c;
+  --tree-avatar-text: #26190f;
+  /* The mark of somebody who is in the tree more than once. */
+  --tree-badge-bg: #3b2a1e;
+  --tree-badge-text: #fffaf0;
+
+  /* --- the tree: geometry --------------------------------------------------------
+   * Plain numbers, in px at text size A; A+ multiplies them by 1.25 (and may
+   * set its own, below). The layout needs the size of every card before
+   * anything is drawn, so src/lib/tree/card-metrics.ts reads these
+   * (readCardTokens) and holds the same numbers as defaults. Limits kept by
+   * that code whatever is written here: names at least 18 px, cards at
+   * least 150 x 72 px.
+   */
+  --tree-font-size: 18;
+  /* 24 px lines: room for Ő and Á under a g of the line above. */
+  --tree-line-height: 1.35;
+  --tree-name-weight: 600;
+  /* Literata's regular is fine-drawn: years are set a step heavier. */
+  --tree-text-weight: 500;
+  --tree-card-padding: 8;
+  /* Between the photo and the name. */
+  --tree-card-gap: 8;
+  --tree-card-radius: 10;
+  /* The widest a card gets on a wide screen (a phone fits two cards side by side). */
+  --tree-card-max-width: 320;
+  /* Side of the photo: on a wide screen (grows with the text; 72 = three lines
+     of 24 px, so the mount is an even 8 px), on a phone (fixed). */
+  --tree-avatar: 72;
+  --tree-avatar-narrow: 47;
+  /* Corner of the photo as a share of its side: 0 square, 0.22 rounded, 0.5 round. */
+  --tree-avatar-radius: 0.08;
+}
+
+/* Text size A+ of the account ("textSize": "large"): only what differs. */
+:root[data-text-size='large'] {
+  /* 22 px. */
+  --text-root: 137.5%;
+  /* The largest sizes grow less than the text that is read, so that a long name still fits its line. */
+  --text-heading: 1.35rem;
+  --text-title: 1.75rem;
+  /* The panel cannot widen with the text (the tree needs its 920 px), so its
+     photo grows less than the text and leaves the room to the relatives. */
+  --avatar-panel: 4rem;
+  --avatar-page: 10rem;
+  /* Tighter cards, so that a 390 x 844 phone shows the parents and the focus
+     couple whole: 27 px lines for 22.5 px names, 8 px padding (5.5 px clear of
+     the focus frame), a 40 px photo above the name. The photo of a wide card
+     stays as high as its three lines (65 x 1.25 = 81). */
+  --tree-line-height: 1.2;
+  --tree-card-padding: 6;
+  --tree-card-gap: 5;
+  --tree-avatar: 65;
+  --tree-avatar-narrow: 40;
+}

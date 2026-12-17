@@ -1,0 +1,11 @@
+# familytree-managed: starts familytree-backup.service every night. See docs/OPERATIONS.md, "Backups".
+[Unit]
+Description=Family tree: nightly backup at 01:30 UTC
+
+[Timer]
+OnCalendar=*-*-* 01:30:00 UTC
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

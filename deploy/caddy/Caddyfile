@@ -1,0 +1,208 @@
+# Családfa / Family Tree: the bundled front end of compose.standalone.yaml,
+# for a machine with nothing else on ports 80 and 443.
+#
+#   browser --TLS--> Caddy (this file) --> familytree:8080 (no published port)
+#
+# It does what deploy/nginx/ does on a host that already runs nginx: automatic
+# TLS for FT_HOST, the optional English alias, the proxy secret header, the
+# same body limits and HSTS. Settings come from the environment (see
+# compose.standalone.yaml and deploy/site.env.example):
+#
+#   FT_HOST            the site's name, e.g. csaladfa.example.org (required)
+#   FT_ALIAS_HOST      optional second name that answers 302 to FT_HOST with the
+#                      same path and query plus lang=en, e.g. family.example.org
+#   FT_PROXY_SECRET    from /etc/familytree/proxy.env; read when a request is
+#                      proxied ({env.*}), so it never appears in the config
+#   FT_CADDY_TLS       "acme" (default: Let's Encrypt / ZeroSSL, needs DNS and
+#                      ports 80/443 reachable from the internet) or "internal"
+#                      (Caddy's own local CA, for a trial run; browsers warn)
+#   FT_UPSTREAM        default familytree:8080 (only changed for tests)
+#
+# Route contract with the app (internal/httpd); change both together:
+#   POST /api/join            invite redemption     rate limited by the app only
+#   POST /api/media/upload    photo upload          32 MiB body, long timeouts
+#   POST /api/admin/import    tree import           32 MiB body, long timeouts
+#   GET  /api/admin/export    tree / ZIP download   streamed, long timeout
+#   GET  /api/media/...       photos                streamed
+#   everything else           1 MiB body, defaults
+#
+# Differences from the nginx front end, on purpose or by necessity:
+#   * Rate limit on /api/join: nginx adds its own limit (30 r/m, burst 20 per
+#     address) in front of the app's. Stock Caddy has no rate limiter (it needs
+#     the third-party caddy-ratelimit plugin, i.e. a custom build), so here the
+#     app's own limit is the only one: 10 attempts at once, then one every 10 s
+#     per address (internal/auth/limiter.go, keyed by the X-Real-IP set below),
+#     and invite tokens are random 256-bit values, so guessing stays hopeless.
+#     That limit, the sign-in limit and the device list all rely on
+#     {remote_host} being the visitor's own address. For IPv6 visitors that
+#     holds only because compose.standalone.yaml gives the project network
+#     IPv6 (enable_ipv6, "IPv6 visitors" there): without it Docker's userland
+#     proxy carries IPv6 to Caddy over IPv4 and every IPv6 visitor arrives as
+#     the network's gateway, sharing one bucket.
+#   * Large bodies: nginx spools them to disk and caps how many are in flight.
+#     Caddy streams the body to the app instead (nothing is spooled), and the
+#     app accepts uploads only from signed-in editors, with its own per-account
+#     upload limit and per-route read timeouts.
+#   * No access log is written (nginx's leaves out query strings; Caddy's would
+#     have to be configured the same way, so it is simply off).
+#   * HTTP/3 is off, as with nginx: only TCP 80 and 443 need to be open.
+# ============================================================================
+{
+	# No admin endpoint and no saved copy of the running config: the config is
+	# this file, changed by editing it and restarting the container.
+	admin off
+	persist_config off
+	# The local CA of FT_CADDY_TLS=internal is never added to a trust store.
+	skip_install_trust
+
+	servers {
+		protocols h1 h2
+		# The app answers an oversized header block with a bare 431 that lacks
+		# its security headers; Caddy refuses such requests itself first
+		# (nginx's limit is 4 x 8 kB too).
+		max_header_size 32KiB
+		timeouts {
+			read_header 10s
+			# Whole body, also the 32 MiB upload from a slow phone.
+			read_body 5m
+			idle 2m
+		}
+	}
+}
+
+# Snippets first: Caddy only imports what is defined above the import.
+#
+# How a request is handed to the app. Every header the app trusts is written
+# here; a value the browser sent under the same name is replaced or removed.
+# X-Forwarded-For is not listed because Caddy already sets it to the peer's
+# address alone (no trusted_proxies are configured, so a client's own
+# X-Forwarded-For is never passed on).
+(ft-upstream) {
+	header_up Host {host}
+	header_up X-Real-IP {remote_host}
+	header_up X-Forwarded-Proto https
+	header_up -X-Forwarded-Host
+	header_up -Forwarded
+	header_up -Authorization
+	# The app answers 403 to anything without this header. The same value
+	# reaches the app as FT_PROXY_SECRET (both from /etc/familytree/proxy.env).
+	header_up X-FT-Proxy-Secret {env.FT_PROXY_SECRET}
+}
+
+(tls-acme) {
+	# Automatic HTTPS: nothing to configure.
+}
+
+(tls-internal) {
+	tls internal
+}
+
+# The canonical name and, when FT_ALIAS_HOST is set, the alias. Caddy gets a
+# certificate for each and redirects http:// to https:// by itself.
+{$FT_HOST} {$FT_ALIAS_HOST} {
+	import tls-{$FT_CADDY_TLS:acme}
+
+	# One year, this host name only: no includeSubDomains, no preload. On every
+	# answer, including the alias redirect and the error page.
+	header Strict-Transport-Security "max-age=31536000"
+
+	# ---- alias: 302 to the canonical name, same path and query, plus lang=en
+	# Anything that reached this block under another name than FT_HOST came in
+	# as the alias. Built from the raw request URI ({uri}), as nginx does with
+	# $request_uri:
+	#   /            -> /?lang=en
+	#   /p?a=1       -> /p?a=1&lang=en
+	#   /p?          -> /p?lang=en
+	#   /p?lang=hu   -> /p?lang=hu          (an explicit choice is left alone)
+	@alias not host {$FT_HOST}
+	map {uri} {ft_en_uri} {
+		~^([^?]*\?(?:.*&)?lang=.*)$ "${1}"
+		~^([^?]*\?)$ "${1}lang=en"
+		~^([^?]*\?.*)$ "${1}&lang=en"
+		default "{uri}?lang=en"
+	}
+	handle @alias {
+		header X-Robots-Tag "noindex, nofollow"
+		header Referrer-Policy "no-referrer"
+		header Cache-Control "no-store"
+		# 302, not 301: browsers cache a 301 for good.
+		redir https://{$FT_HOST}{ft_en_uri} 302
+	}
+
+	# ---- the site ------------------------------------------------------------
+	@big path /api/media/upload /api/admin/import
+	handle @big {
+		request_body {
+			max_size 32MiB
+		}
+		reverse_proxy {$FT_UPSTREAM:familytree:8080} {
+			import ft-upstream
+			transport http {
+				dial_timeout 5s
+				response_header_timeout 180s
+			}
+		}
+	}
+
+	handle /api/admin/export* {
+		request_body {
+			max_size 1MiB
+		}
+		reverse_proxy {$FT_UPSTREAM:familytree:8080} {
+			import ft-upstream
+			flush_interval -1
+			transport http {
+				dial_timeout 5s
+				response_header_timeout 300s
+			}
+		}
+	}
+
+	handle /api/media/* {
+		request_body {
+			max_size 1MiB
+		}
+		reverse_proxy {$FT_UPSTREAM:familytree:8080} {
+			import ft-upstream
+			flush_interval -1
+			transport http {
+				dial_timeout 5s
+				response_header_timeout 60s
+			}
+		}
+	}
+
+	handle {
+		request_body {
+			max_size 1MiB
+		}
+		encode gzip
+		reverse_proxy {$FT_UPSTREAM:familytree:8080} {
+			import ft-upstream
+			transport http {
+				dial_timeout 5s
+				response_header_timeout 60s
+			}
+		}
+	}
+
+	# Caddy's own "cannot reach the app" answers (502, 503, 504) get the calm
+	# bilingual page. The app's own 503 from /healthz is a normal response and
+	# passes through untouched.
+	handle_errors 502 503 504 {
+		root * /srv/familytree-www
+		rewrite * /50x.html
+		header Strict-Transport-Security "max-age=31536000"
+		header Content-Type "text/html; charset=utf-8"
+		header Cache-Control "no-store"
+		header Retry-After "30"
+		header X-Robots-Tag "noindex, nofollow"
+		header X-Content-Type-Options "nosniff"
+		header Referrer-Policy "no-referrer"
+		# The page is one static file with an inline <style> and no script.
+		header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		file_server {
+			status {err.status_code}
+		}
+	}
+}

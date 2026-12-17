@@ -1,0 +1,235 @@
+/*
+ * The few global rules that the site's components share. Every value is a
+ * token (tokens.css).
+ */
+
+/* Icons: drawn with lines in the colour of the text beside them (components/icons). */
+.icon {
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/*
+ * Whatever can be focused keeps room for its whole focus ring when the
+ * browser scrolls it into view (the ring is drawn outside the element).
+ */
+a[href],
+button,
+input,
+select,
+textarea,
+summary,
+[tabindex] {
+  scroll-margin: calc(var(--focus-ring-width) + var(--focus-ring-offset) + 4px);
+}
+
+/* Read by screen readers, not seen. */
+.visually-hidden {
+  /* Pinned to the corner of what it is positioned in: left where it stands,
+     a copy deep inside a scrolled panel would make the page itself scroll. */
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+/*
+ * Messages, buttons and form fields: every form of the site uses the same
+ * rules. The "d-" prefix marks these shared design classes.
+ */
+
+/* --- messages: saved, failed --------------------------------------------------- */
+.d-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-action);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-strong);
+  line-height: var(--leading-tight);
+}
+
+.d-message-text {
+  display: inline-flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--font-weight-strong);
+}
+
+.d-message[data-kind='error'] {
+  border-color: var(--color-danger);
+  background: var(--color-surface);
+}
+
+.d-message[data-kind='error'] .d-message-text {
+  color: var(--color-danger);
+}
+
+/* --- buttons ------------------------------------------------------------------- */
+.d-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-control-bg);
+  color: var(--color-control-text);
+  font: inherit;
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--leading-tight);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* The one main action of a screen: the only filled button. */
+.d-btn-primary {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+/* What may be pressed but is not the point of the screen (Mégse, "Nem, ő
+   valaki más"): a lighter frame, no paper of its own. Still 56 px, still a
+   frame: only what can be pressed has one. */
+.d-btn-quiet {
+  border-color: var(--color-border-quiet);
+  background: transparent;
+}
+
+/* Deleting and other things that cannot be taken back: oxblood words and
+   frame, always with an icon and a word, never the only button. */
+.d-btn-danger {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+/* Cannot be pressed now: the frame turns dotted (a shape, not only a
+   paler colour) and the words lose their weight. */
+.d-btn:disabled,
+.d-btn[aria-disabled='true'] {
+  border-style: dotted;
+  border-color: var(--color-control-off-border);
+  background: transparent;
+  color: var(--color-control-off-text);
+  font-weight: var(--font-weight-body);
+  cursor: default;
+}
+
+/* Icon over the word. */
+.d-btn-over {
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+
+/* Icon at the start of a full-width button, the word after it. */
+.d-btn-wide {
+  justify-content: flex-start;
+  width: 100%;
+  text-align: start;
+}
+
+/* --- form fields --------------------------------------------------------------- */
+.d-field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.d-field > label,
+.d-field > legend {
+  font-weight: var(--font-weight-strong);
+}
+
+.d-field > legend {
+  margin-bottom: var(--space-1);
+}
+
+.d-input {
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-field);
+  background: var(--color-field);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-control);
+}
+
+/* Kept as it is for a while (a save is on its way, or waits to be sent
+   again): the frame turns dotted, as on a switched-off button; the words
+   keep their full ink, so that what will be saved can be read. */
+.d-input:disabled {
+  border-style: dotted;
+  opacity: 1;
+  color: var(--color-text);
+  -webkit-text-fill-color: var(--color-text);
+  cursor: default;
+}
+
+.d-option:has(input:disabled) {
+  border-style: dotted;
+  cursor: default;
+}
+
+.d-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* A radio button or a check box with its words: the whole box is the target. */
+.d-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-field);
+  cursor: pointer;
+}
+
+.d-option input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--color-action);
+}
+
+.d-option:has(input:checked) {
+  border-color: var(--color-action);
+  background: var(--color-surface-strong);
+  font-weight: var(--font-weight-strong);
+}
+
+.d-option:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}

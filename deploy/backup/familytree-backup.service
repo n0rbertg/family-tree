@@ -1,0 +1,13 @@
+# familytree-managed: nightly backup of the family tree. See docs/OPERATIONS.md, "Backups".
+[Unit]
+Description=Family tree: nightly backup
+After=docker.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/familytree-backup
+Nice=19
+IOSchedulingClass=idle
+UMask=0077
+TimeoutStartSec=1h

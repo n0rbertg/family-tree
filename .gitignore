@@ -1,0 +1,33 @@
+# Frontend
+node_modules/
+web/dist/
+web/.vite/
+
+# Embedded frontend build: produced by the Docker build, never committed.
+/internal/webui/dist/*
+!/internal/webui/dist/.placeholder
+
+# Build and export output
+/out/
+/dist/
+*.test
+*.prof
+
+# Local environment files and secrets (the real ones live in /etc/familytree)
+.env
+.env.*
+*.env
+*.local
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Tool caches and logs
+*.log
+coverage/
+*.tsbuildinfo
+.eslintcache
+vite.config.*.timestamp-*

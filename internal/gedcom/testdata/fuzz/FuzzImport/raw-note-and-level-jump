@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("0 HEAD\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NOTE els\xc5\x91 sor\nm\xc3\xa1sodik sor\n\nnegyedik sor\n3 SOUR @S1@\n0 TRLR\n0 @S1@ SOUR\n")

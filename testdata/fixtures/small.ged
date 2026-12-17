@@ -1,0 +1,617 @@
+0 HEAD
+1 SOUR FTFIXTUREGEN
+2 VERS 1
+2 NAME Családfa fixture generator
+1 DATE 1 JAN 2026
+1 SUBM @SUBM1@
+1 FILE small.ged
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 LANG Hungarian
+1 NOTE Synthetic test data. Every person in this file is invented.
+0 @SUBM1@ SUBM
+1 NAME Fixture Generator
+0 @I1@ INDI
+1 NAME István /Kovács/
+2 GIVN István
+2 SURN Kovács
+1 SEX M
+1 BIRT
+2 DATE 12 MAR 1912
+2 PLAC Kecskemét
+1 DEAT
+2 DATE 3 NOV 1987
+2 PLAC Kecskemét
+1 OCCU kovács
+1 OBJE
+2 FILE media/984c73453e2f26f3c846aff28d71dac5298e7ab773f4ecf02fc616df55dfb2bd.jpg
+3 FORM jpg
+2 _PRIM Y
+1 FAMS @F1@
+1 _UID 372a4396-1b34-40eb-a215-afd07d61eb35
+0 @I2@ INDI
+1 NAME Erzsébet /Csizmadia/
+2 GIVN Erzsébet
+2 SURN Csizmadia
+1 NAME Kovács Istvánné
+2 TYPE married
+1 SEX F
+1 BIRT
+2 DATE 28 JAN 1916
+2 PLAC Nagykőrös
+1 DEAT
+2 DATE MAR 1999
+2 PLAC Kecskemét
+1 OBJE
+2 FILE media/3f8f491947b1d3ff5ae2531bc1425b9cd3902fbeccf883d52d3a109f977c608e.jpg
+3 FORM jpg
+2 _PRIM Y
+1 FAMS @F1@
+1 _UID c1b7ed91-ff92-49f1-a8b1-22da8edc7227
+0 @I3@ INDI
+1 NAME István /Kovács/
+2 GIVN István
+2 SURN Kovács
+1 SEX M
+1 BIRT
+2 DATE 2 APR 1934
+2 PLAC Kecskemét
+1 DEAT
+2 DATE AFT 2000
+1 FAMC @F1@
+1 FAMS @F2@
+1 _UID aa0afa78-0574-4de7-8756-e0cc17fc1a67
+0 @I4@ INDI
+1 NAME Mária /Kovács/
+2 GIVN Mária
+2 SURN Kovács
+1 SEX F
+1 BIRT
+2 DATE 1935
+2 PLAC Kecskemét
+1 DEAT
+2 DATE 1936
+1 FAMC @F1@
+1 _UID df6c295e-f119-43e2-b971-4a7ef79679f2
+0 @I5@ INDI
+1 NAME Erzsébet /Kovács/
+2 GIVN Erzsébet
+2 SURN Kovács
+1 NAME Szentgyörgyvölgyi-Nagy Maximiliánné
+2 TYPE married
+1 SEX F
+1 BIRT
+2 DATE 17 SEP 1937
+2 PLAC Kecskemét
+1 DEAT
+2 DATE 5 FEB 2015
+1 FAMC @F1@
+1 FAMS @F3@
+1 _UID 6410c87f-62f4-4278-a271-7c84c3b73a7d
+0 @I6@ INDI
+1 NAME János /Kovács/
+2 GIVN János
+2 SURN Kovács
+1 SEX M
+1 BIRT
+2 DATE 9 OCT 1939
+2 PLAC Kecskemét
+1 DEAT
+2 DATE 21 DEC 2010
+2 PLAC Budapest
+1 OCCU gépészmérnök
+1 OBJE
+2 FILE media/d2ac40b74c396273bdb82c00241a2e7ae99bdaed46a1e6acb47a8c8c334d0beb.jpg
+3 FORM jpg
+2 _PRIM Y
+1 FAMC @F1@
+1 FAMS @F8@
+1 _UID 501bfe09-7241-4f65-9e56-fa28882dc958
+0 @I7@ INDI
+1 NAME /Kovács/
+2 SURN Kovács
+1 SEX U
+1 BIRT
+2 DATE 1941
+2 PLAC Kecskemét
+1 DEAT
+2 DATE 1941
+1 FAMC @F1@
+1 _UID bf2b6e4f-37f1-4caf-873d-fb1bc23ac883
+0 @I8@ INDI
+1 NAME Ilona /Kovács/
+2 GIVN Ilona
+2 SURN Kovács
+1 SEX F
+1 BIRT
+2 DATE 30 JUN 1943
+2 PLAC Kecskemét
+1 FAMC @F1@
+1 _UID 6c905877-f103-418e-9886-b854e5965419
+0 @I9@ INDI
+1 NAME József /Kovács/
+2 GIVN József
+2 SURN Kovács
+1 SEX M
+1 BIRT
+2 DATE 1945
+2 PLAC Kecskemét
+1 DEAT
+2 DATE 2019
+1 FAMC @F1@
+1 _UID a168fcac-3eb5-4bfd-9da7-94f94cf593c6
+0 @I10@ INDI
+1 NAME Katalin /Kovács/
+2 GIVN Katalin
+2 SURN Kovács
+1 SEX F
+1 BIRT
+2 DATE 11 NOV 1947
+2 PLAC Kecskemét
+1 FAMC @F1@
+1 _UID 524b5269-f719-4cc7-b1c8-639a0b13f00f
+0 @I11@ INDI
+1 NAME László Árpád /Kovács/
+2 GIVN László Árpád
+2 SURN Kovács
+1 SEX M
+1 BIRT
+2 DATE FEB 1949
+2 PLAC Kecskemét
+1 FAMC @F1@
+1 _UID aaaabf77-de8a-4e86-8201-3bac1c21247e
+0 @I12@ INDI
+1 NAME Margit /Kovács/
+2 GIVN Margit
+2 SURN Kovács
+1 SEX F
+1 BIRT
+2 DATE 8 AUG 1951
+2 PLAC Kecskemét
+1 FAMC @F1@
+1 _UID 50343273-78e8-44e3-ac15-eaa64c99d77a
+0 @I13@ INDI
+1 NAME Zsuzsanna /Kovács/
+2 GIVN Zsuzsanna
+2 SURN Kovács
+1 SEX F
+1 BIRT
+2 DATE 1953
+2 PLAC Kecskemét
+1 FAMC @F1@
+1 _UID 0f7d2874-1fb5-4afa-8c01-efc67c9e2d8c
+0 @I14@ INDI
+1 NAME Gyula /Kovács/
+2 GIVN Gyula
+2 SURN Kovács
+1 SEX M
+1 BIRT
+2 DATE 19 JAN 1956
+2 PLAC Kecskemét
+1 DEAT
+2 DATE 2 JUL 2022
+1 FAMC @F1@
+1 _UID 4af77f0a-1f04-4e20-8123-37e38e2c60b9
+0 @I15@ INDI
+1 NAME Margit /Gyenes/
+2 GIVN Margit
+2 SURN Gyenes
+1 SEX F
+1 FAMS @F2@
+1 _UID 97bdd547-4015-4f8f-b8ad-8ede9c76f729
+0 @I16@ INDI
+1 NAME Annamária /Kovács/
+2 GIVN Annamária
+2 SURN Kovács
+1 NAME Szentgyörgyvölgyi-Nagyné Kovács Annamária
+2 TYPE married
+1 SEX F
+1 BIRT
+2 DATE 14 FEB 1962
+1 FAMC @F2@
+1 FAMS @F4@
+1 _UID b0435c9f-76f4-4f7d-a2dc-da615a5e7f67
+0 @I17@ INDI
+1 NAME Maximilián Benedek /Szentgyörgyvölgyi-Nagy/
+2 GIVN Maximilián Benedek
+2 SURN Szentgyörgyvölgyi-Nagy
+1 SEX M
+1 BIRT
+2 DATE 1931
+1 DEAT
+2 DATE 1998
+1 OCCU gyógyszerész
+1 FAMS @F3@
+1 _UID 34059354-8b95-4f07-89bc-3cdccf9b5e8c
+0 @I18@ INDI
+1 NAME Bendegúz Maximilián /Szentgyörgyvölgyi-Nagy/
+2 GIVN Bendegúz Maximilián
+2 SURN Szentgyörgyvölgyi-Nagy
+1 SEX M
+1 BIRT
+2 DATE 3 MAY 1960
+1 FAMC @F3@
+1 FAMS @F4@
+1 _UID 41aa755a-2146-40fe-a8b0-e4bf78de9a28
+0 @I19@ INDI
+1 NAME Zsombor Levente /Szentgyörgyvölgyi-Nagy/
+2 GIVN Zsombor Levente
+2 SURN Szentgyörgyvölgyi-Nagy
+1 SEX M
+1 BIRT
+2 DATE 30 NOV 1988
+1 FAMC @F4@
+1 _UID 3ee5c55c-a967-4cbf-b71c-6e8d1de00d45
+0 @I20@ INDI
+1 NAME Lajos /Gyurkó/
+2 GIVN Lajos
+2 SURN Gyurkó
+1 SEX M
+1 BIRT
+2 DATE ABT 1908
+2 PLAC Szentes
+1 DEAT
+2 DATE 1979
+1 OCCU molnár
+1 OBJE
+2 FILE media/0288a7dc022497d5de31eebe1725beb333b0188ff3f37299a957e1b409fc15a9.jpg
+3 FORM jpg
+2 _PRIM Y
+1 FAMS @F5@
+1 FAMS @F6@
+1 FAMS @F7@
+1 _UID d0c374e3-3507-499d-a1ce-9e88565e2780
+0 @I21@ INDI
+1 NAME Rozália /Zsoldos/
+2 GIVN Rozália
+2 SURN Zsoldos
+1 SEX F
+1 BIRT
+2 DATE ABT 1910
+1 DEAT Y
+1 FAMS @F5@
+1 _UID 0011851c-37cb-40f2-8f38-642d4c1fe14e
+0 @I22@ INDI
+1 NAME Piroska /Gyurkó/
+2 GIVN Piroska
+2 SURN Gyurkó
+1 SEX F
+1 BIRT
+2 DATE 1931
+1 DEAT
+2 DATE 2004
+1 FAMC @F5@
+1 _UID 12c73808-2e3d-49d3-ba6a-853c6aaf154b
+0 @I23@ INDI
+1 NAME Ilona /Fehér/
+2 GIVN Ilona
+2 SURN Fehér
+1 NAME Gyurkó Lajosné
+2 TYPE married
+1 SEX F
+1 BIRT
+2 DATE 6 DEC 1914
+2 PLAC Csongrád
+1 DEAT
+2 DATE 19 APR 1992
+2 PLAC Szentes
+1 OBJE
+2 FILE media/0d9c8e68266e1d40a7d87025a4c6267baaf89ed846c05680369ac230c42a626e.jpg
+3 FORM jpg
+2 _PRIM Y
+1 FAMS @F6@
+1 _UID 6212b2b5-61c4-4eaf-80ec-5e2073aaedc4
+0 @I24@ INDI
+1 NAME Mária /Gyurkó/
+2 GIVN Mária
+2 SURN Gyurkó
+1 NAME Kovács Jánosné
+2 TYPE married
+1 SEX F
+1 BIRT
+2 DATE 15 AUG 1942
+2 PLAC Szentes
+1 OCCU tanítónő
+1 OBJE
+2 FILE media/af5214f051cbb1beef453b5a97face7f39c4206f064b4d4c6853cc3060304e8c.jpg
+3 FORM jpg
+2 _PRIM Y
+1 FAMC @F6@
+1 FAMS @F8@
+1 _UID 8166cd76-c892-43bb-90f9-411844afdf92
+0 @I25@ INDI
+1 NAME Borbála //
+2 GIVN Borbála
+1 SEX F
+1 BIRT
+2 DATE BEF 1930
+1 DEAT
+2 DATE 2011
+1 FAMS @F7@
+1 _UID 5ef3a607-8ee6-4036-813b-37e2226e1d50
+0 @I26@ INDI
+1 NAME Dezső /Gyurkó/
+2 GIVN Dezső
+2 SURN Gyurkó
+1 SEX M
+1 BIRT
+2 DATE 1952
+1 FAMC @F7@
+1 _UID b330c31a-aeb6-47e0-96c5-5d03671b5604
+0 @I27@ INDI
+1 NAME Ildikó /Kovács/
+2 GIVN Ildikó
+2 SURN Kovács
+1 SEX F
+1 BIRT
+2 DATE 2 MAR 1965
+2 PLAC Budapest
+1 OBJE
+2 FILE media/6c3f1fdf7e659bb59d5b3d62712c1b343a406a3e6f2ffa449a0a150df6df1e19.jpg
+3 FORM jpg
+2 _PRIM Y
+1 FAMC @F8@
+1 FAMS @F9@
+1 _UID 9de6e96b-6daa-4bd6-aacb-b5076c75c111
+0 @I28@ INDI
+1 NAME Zoltán /Kovács/
+2 GIVN Zoltán
+2 SURN Kovács
+1 SEX M
+1 BIRT
+2 DATE 22 JUN 1968
+2 PLAC Budapest
+1 OCCU építészmérnök
+1 NOTE Kitalált személy: a tesztadatok kiindulópontja.
+2 CONT Két teljes nemzedék van fölötte és alatta.
+1 OBJE
+2 FILE media/6458840643b48b4c4abf447471749b8b077f342a41ad330237e44491a9230d53.jpg
+3 FORM jpg
+2 _PRIM Y
+1 FAMC @F8@
+1 FAMS @F12@
+1 _UID ec28cb32-3f79-40a0-a00b-ae8ff41c45ce
+0 @I29@ INDI
+1 NAME István /Kovács/
+2 GIVN István
+2 SURN Kovács
+1 SEX M
+1 BIRT
+2 DATE 5 JAN 1972
+2 PLAC Budapest
+1 FAMC @F8@
+1 FAMS @F10@
+1 _UID adc08d69-65cc-403e-aeae-35d3bd2c2d56
+0 @I30@ INDI
+1 NAME Dóra /Kovács/
+2 GIVN Dóra
+2 SURN Kovács
+1 SEX F
+1 BIRT
+2 DATE 1990
+1 FAMC @F9@
+1 _UID 5e823c20-b3a7-4b2a-a52c-8fc7283ba4f8
+0 @I31@ INDI
+1 NAME Gábor /Balogh/
+2 GIVN Gábor
+2 SURN Balogh
+1 SEX M
+1 BIRT
+2 DATE 1970
+1 FAMS @F10@
+1 _UID dc73bf88-058a-4ccb-a489-36c7afdade59
+0 @I32@ INDI
+1 NAME Bence /Kovács/
+2 GIVN Bence
+2 SURN Kovács
+1 SEX M
+1 BIRT
+2 DATE 11 APR 2008
+1 FAMC @F10@
+2 PEDI adopted
+1 FAMC @F11@
+2 PEDI birth
+1 _UID e644f081-b909-4abc-969c-95e62c62a3b8
+0 @I33@ INDI
+1 NAME Tímea /Orsós/
+2 GIVN Tímea
+2 SURN Orsós
+1 SEX F
+1 BIRT
+2 DATE 1989
+1 FAMS @F11@
+1 _UID 50535a65-2f50-4596-8fcc-0c809f4a4392
+0 @I34@ INDI
+1 NAME Ágnes /Hegedűs/
+2 GIVN Ágnes
+2 SURN Hegedűs
+1 NAME Kovácsné Hegedűs Ágnes
+2 TYPE married
+1 SEX F
+1 BIRT
+2 DATE 30 OCT 1970
+2 PLAC Szeged
+1 OCCU gyermekorvos
+1 OBJE
+2 FILE media/291f77b3e631cca16bdc221af4576eb1bbdad1a8a0954db1edfc151080673875.jpg
+3 FORM jpg
+2 _PRIM Y
+1 FAMS @F12@
+1 _UID a0110fa5-a41f-4974-9573-12c6a0d4a4ad
+0 @I35@ INDI
+1 NAME Gergő /Kovács/
+2 GIVN Gergő
+2 SURN Kovács
+1 SEX M
+1 BIRT
+2 DATE 19 MAY 1993
+2 PLAC Budapest
+1 OBJE
+2 FILE media/7534c184d05722abc0986480443cf3070ffa0d4579cf8d516736b19e027ec263.jpg
+3 FORM jpg
+2 _PRIM Y
+1 FAMC @F12@
+1 FAMS @F14@
+1 _UID 84c3a0b7-5b47-4c1d-97db-6713d604254b
+0 @I36@ INDI
+1 NAME Zsófia /Kovács/
+2 GIVN Zsófia
+2 SURN Kovács
+1 SEX F
+1 BIRT
+2 DATE 7 DEC 1996
+2 PLAC Budapest
+1 OBJE
+2 FILE media/721e6658e868c64c08ffe71081e03aca080509d6fc3bf4d19afe1d636471f0f7.jpg
+3 FORM jpg
+2 _PRIM Y
+1 FAMC @F12@
+1 _UID 079f4dbd-2e35-49e3-be7c-d9ce66180402
+0 @I37@ INDI
+1 NAME Máté /Kovács/
+2 GIVN Máté
+2 SURN Kovács
+1 SEX M
+1 BIRT
+2 DATE 2000
+2 PLAC Budapest
+1 OBJE
+2 FILE media/d73bb0b7a56f3385e00a10e7126d203d1dd069ea624a8acd30a7a341ab420ffa.jpg
+3 FORM jpg
+2 _PRIM Y
+1 FAMC @F12@
+1 _UID 81cbcbc8-be93-4dbf-8fd7-57f024bfaa9b
+0 @I38@ INDI
+1 NAME Csenge /Szűcs/
+2 GIVN Csenge
+2 SURN Szűcs
+1 SEX F
+1 BIRT
+2 DATE 1994
+1 FAMC @F13@
+1 FAMS @F14@
+1 _UID c5f497e6-bab7-47da-9204-3d63c89743ff
+0 @I39@ INDI
+1 NAME Áron /Szűcs/
+2 GIVN Áron
+2 SURN Szűcs
+1 SEX M
+1 BIRT
+2 DATE 1997
+1 FAMC @F13@
+1 _UID 59081247-8328-48be-8501-8fdfb6fe754e
+0 @I40@ INDI
+1 NAME Lilla /Kovács/
+2 GIVN Lilla
+2 SURN Kovács
+1 SEX F
+1 BIRT
+2 DATE 3 SEP 2020
+1 FAMC @F14@
+1 _UID 1ee5097d-8fd6-46fc-9c6d-4b1e6b0d2be8
+0 @I41@ INDI
+1 NAME Zalán /Kovács/
+2 GIVN Zalán
+2 SURN Kovács
+1 SEX M
+1 BIRT
+2 DATE 27 FEB 2023
+1 FAMC @F14@
+1 _UID a638310c-011f-4567-af12-f3c1b2fe18fa
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 MARR
+2 DATE 20 MAY 1933
+2 PLAC Nagykőrös
+1 CHIL @I3@
+1 CHIL @I4@
+1 CHIL @I5@
+1 CHIL @I6@
+1 CHIL @I7@
+1 CHIL @I8@
+1 CHIL @I9@
+1 CHIL @I10@
+1 CHIL @I11@
+1 CHIL @I12@
+1 CHIL @I13@
+1 CHIL @I14@
+0 @F2@ FAM
+1 HUSB @I3@
+1 WIFE @I15@
+1 MARR Y
+1 CHIL @I16@
+0 @F3@ FAM
+1 HUSB @I17@
+1 WIFE @I5@
+1 MARR
+2 DATE 1958
+1 CHIL @I18@
+0 @F4@ FAM
+1 HUSB @I18@
+1 WIFE @I16@
+1 MARR
+2 DATE 24 AUG 1985
+2 PLAC Kecskemét
+1 CHIL @I19@
+0 @F5@ FAM
+1 HUSB @I20@
+1 WIFE @I21@
+1 MARR
+2 DATE 1930
+1 CHIL @I22@
+0 @F6@ FAM
+1 HUSB @I20@
+1 WIFE @I23@
+1 MARR
+2 DATE OCT 1938
+2 PLAC Szentes
+1 CHIL @I24@
+0 @F7@ FAM
+1 HUSB @I20@
+1 WIFE @I25@
+1 MARR
+2 DATE 1950
+1 CHIL @I26@
+0 @F8@ FAM
+1 HUSB @I6@
+1 WIFE @I24@
+1 MARR
+2 DATE 14 SEP 1963
+2 PLAC Szentes
+1 CHIL @I27@
+1 CHIL @I28@
+1 CHIL @I29@
+0 @F9@ FAM
+1 WIFE @I27@
+1 CHIL @I30@
+0 @F10@ FAM
+1 HUSB @I29@
+1 WIFE @I31@
+1 CHIL @I32@
+0 @F11@ FAM
+1 WIFE @I33@
+1 CHIL @I32@
+0 @F12@ FAM
+1 HUSB @I28@
+1 WIFE @I34@
+1 MARR
+2 DATE 8 AUG 1992
+2 PLAC Szeged
+1 CHIL @I35@
+1 CHIL @I36@
+1 CHIL @I37@
+0 @F13@ FAM
+1 CHIL @I38@
+1 CHIL @I39@
+0 @F14@ FAM
+1 HUSB @I35@
+1 WIFE @I38@
+1 MARR
+2 DATE 15 JUN 2019
+2 PLAC Budapest
+1 CHIL @I40@
+1 CHIL @I41@
+0 TRLR
