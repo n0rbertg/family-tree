@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"familytree/internal/gedcom"
 )
 
 // photoID is the id manyPhotos gives its photo number i.
@@ -477,5 +479,53 @@ func TestRepairOfHostileLoopsIsLinear(t *testing.T) {
 		if bigTime > 10*smallTime+time.Second {
 			t.Errorf("%s: 8,000 took %v, 2,000 took %v: not linear", tc.name, bigTime, smallTime)
 		}
+	}
+}
+
+// A save that would give tree.ged more records than Open reads back is
+// refused like one over the size or line limit. An editor can make a
+// record in five lines or fewer (a new partner, or a person left after the
+// relationship is removed), so the record limit can be reached within the
+// million lines, and a tree saved past it could not be read at the next
+// start: the site came up read-only and empty until an administrator
+// restored a snapshot.
+func TestSaveRefusesMoreRecordsThanOpenReads(t *testing.T) {
+	if testing.Short() {
+		t.Skip("large input")
+	}
+	max := gedcom.DefaultLimits().MaxRecords
+	var b strings.Builder
+	b.WriteString("0 HEAD\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n")
+	for i := 1; i <= max-5; i++ {
+		fmt.Fprintf(&b, "0 @I%d@ INDI\n1 NAME Bálint /Szép/\n", i)
+	}
+	b.WriteString("0 TRLR\n")
+	e := newEnv(t)
+	e.load("admin", "sok-ember.ged", []byte(b.String()))
+	before := e.disk(TreeFile)
+	if n := canonicalRecords([]byte(before)); n > max || n < max-4 {
+		t.Fatalf("the loaded tree has %d records, want a few under %d", n, max)
+	}
+	// New partners, two records each (the person and the family), until
+	// the tree has more records than Open reads.
+	_, err := e.svc.Apply("admin", e.svc.Rev(), func(t *Tree) (ChangeSet, error) {
+		var cs ChangeSet
+		for i := 1; canonicalRecords(t.Serialize()) <= max; i++ {
+			var err error
+			if cs, err = t.AddSpouse(fmt.Sprintf("I%d", i), NewPerson(named("Kata", "Vass")), SpouseOptions{}); err != nil {
+				return ChangeSet{}, err
+			}
+		}
+		return cs, nil
+	})
+	if !errors.Is(err, ErrTreeTooLarge) {
+		t.Errorf("a save past %d records: %v, want ErrTreeTooLarge", max, err)
+	}
+	if e.disk(TreeFile) != before {
+		t.Error("tree.ged changed")
+	}
+	e = e.reopen()
+	if st := e.svc.Status(); !st.Writable || st.LoadError != "" {
+		t.Errorf("after a restart: writable %v, %q", st.Writable, st.LoadError)
 	}
 }

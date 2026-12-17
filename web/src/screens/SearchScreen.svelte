@@ -355,7 +355,7 @@
         type="button"
         class="quiet-button"
         aria-expanded={lettersOpen}
-        aria-controls="search-letters"
+        aria-controls={showLetters ? 'search-letters' : undefined}
         onclick={() => (lettersOpen = !lettersOpen)}
       >
         {t(lang, 'search.letters.open')}

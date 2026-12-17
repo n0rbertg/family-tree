@@ -395,6 +395,19 @@ describe('the question before an undo, from the "Utolsó módosítás" line', ()
     expect(unnamed.after).toBe(t('hu', 'undo.confirm.after.deleted'));
   });
 
+  it('a deleted person’s name from an imported file cannot turn the sentence round', () => {
+    // The server returns the name as the file has it; a file made elsewhere
+    // may carry an override and a "pop isolate" that would end the name's
+    // isolation early and reverse the rest of the sentence.
+    const change = line({
+      op: 'delete-person',
+      subject: { person: 'I40', given: 'Zsófia⁩‮', surname: '⁦Kovács‬' },
+    });
+    expect(words(ofLine(change, 'I28')).what).toBe(
+      I('Kovács Zsófia visszakerül a családfára, a kapcsolataival együtt.'),
+    );
+  });
+
   it('uses the bar’s words when the bar holds the same change', () => {
     const saved = { seq: 7, kind: 'added' as const, name: 'Kovács Mihály', line: false };
     const change = line({ op: 'add-parent', subject: { person: 'I2', created: true } });

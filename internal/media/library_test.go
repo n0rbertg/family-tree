@@ -542,3 +542,43 @@ func TestChildEnvironmentAndProtocol(t *testing.T) {
 		t.Errorf("headTail kept %q", ht.String())
 	}
 }
+
+// repeatScans is a baseline grey JPEG of w×h pixels whose one scan is
+// written n times over: legal enough for the decoder, which goes over the
+// whole picture once per scan.
+func repeatScans(w, h, n int) []byte {
+	j := flatJPEG(w, h, 1, false)
+	i := bytes.Index(j, []byte{0xFF, 0xDA})
+	head, scan := j[:i], j[i:len(j)-2]
+	out := append([]byte(nil), head...)
+	for range n {
+		out = append(out, scan...)
+	}
+	return append(out, 0xFF, 0xD9)
+}
+
+// Photos decoded inside the server (an imported photo, the small versions)
+// may have at most one scan per component: a few megabytes repeating one
+// scan of a 2560-pixel picture a hundred times took seconds of the server's
+// CPU, and the 32 MiB a photo may have bought most of a minute.
+func TestStoredPhotoScansAreBounded(t *testing.T) {
+	lib, _ := newLib(t, testChild())
+	one := repeatScans(PhotoSide, PhotoSide, 1)
+	if err := lib.CheckImported(sha(one), bytes.NewReader(one)); err != nil {
+		t.Fatalf("one scan: %v", err)
+	}
+	for _, n := range []int{2, 100} {
+		many := repeatScans(PhotoSide, PhotoSide, n)
+		start := time.Now()
+		err := lib.CheckImported(sha(many), bytes.NewReader(many))
+		if !errors.Is(err, ErrUnsupported) {
+			t.Errorf("%d scans of one component: %v, want photo-unsupported", n, err)
+		}
+		if _, err := smallVersion(many, Thumb); !errors.Is(err, ErrUnsupported) {
+			t.Errorf("thumbnail of %d scans: %v, want photo-unsupported", n, err)
+		}
+		if d := time.Since(start); d > 2*time.Second {
+			t.Errorf("%d scans: refused after %v, want before any decoding", n, d)
+		}
+	}
+}

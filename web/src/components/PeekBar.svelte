@@ -9,7 +9,7 @@
   import type { Person } from '../lib/tree/model';
   import { fullName, nameLines, yearsText } from '../lib/tree/names';
   import Avatar from './Avatar.svelte';
-  import OpenIcon from './icons/OpenIcon.svelte';
+  import UpIcon from './icons/UpIcon.svelte';
   import Years from './Years.svelte';
 
   interface Props {
@@ -41,7 +41,7 @@
     <span class="visually-hidden">{name}</span>
     {#if years !== ''}<span class="years"><Years {person} {lang} /></span>{/if}
   </span>
-  <span class="open"><OpenIcon /><span>{t(lang, 'person.open')}</span></span>
+  <span class="open"><UpIcon /><span>{t(lang, 'person.open')}</span></span>
 </a>
 
 <style>

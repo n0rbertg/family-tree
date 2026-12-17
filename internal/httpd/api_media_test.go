@@ -16,6 +16,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -755,5 +756,73 @@ func TestExportImportKeepsPhotos(t *testing.T) {
 	other := newAPIEnv(t, envOptions{})
 	if _, err := other.tree.AnalyzeImport("cli", "bad.zip", bytes.NewReader(bad.Bytes()), tree.ImportOptions{}); err == nil {
 		t.Error("an export with a photo that carries EXIF and GPS was accepted")
+	}
+}
+
+// firstRead runs fn when the handler first reads the request body, which is
+// after every check made at the start of the request.
+type firstRead struct {
+	io.ReadCloser
+	once sync.Once
+	fn   func()
+}
+
+func (r *firstRead) Read(p []byte) (int, error) {
+	r.once.Do(r.fn)
+	return r.ReadCloser.Read(p)
+}
+
+func onFirstRead(fn func()) reqOpt {
+	return func(req *http.Request) { req.Body = &firstRead{ReadCloser: req.Body, fn: fn} }
+}
+
+// Who uploads is asked again before the photo is attached: the body and the
+// decoder can take minutes, and a device signed out, an account disabled or
+// made a viewer meanwhile must not change the tree. The photo stays stored,
+// unattached, and the answer names it like any other failed attach.
+func TestUploadAskedAgainBeforeAttach(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		change func(s *site)
+		status int
+		code   string
+	}{
+		{"account disabled", func(s *site) {
+			if _, err := s.auth.SetDisabled(auth.CLI(), s.reka.account, true); err != nil {
+				t.Fatal(err)
+			}
+		}, http.StatusUnauthorized, CodeNotSignedIn},
+		{"made a viewer", func(s *site) {
+			if _, err := s.auth.SetRole(auth.CLI(), s.reka.account, auth.RoleViewer); err != nil {
+				t.Fatal(err)
+			}
+		}, http.StatusForbidden, CodeForbidden},
+		{"device signed out", func(s *site) {
+			if err := s.auth.SignOut(s.reka.cookie); err != nil {
+				t.Fatal(err)
+			}
+		}, http.StatusUnauthorized, CodeNotSignedIn},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := newSite(t, envOptions{})
+			person := s.personWithoutPhoto()
+			rev := s.rev()
+			r := s.reka.upload("/api/media/upload?person="+person, mediatest.JPEG(mediatest.Quadrants(50, 40)), "image/jpeg",
+				onFirstRead(func() { tc.change(s) }))
+			code, fields := r.errCode()
+			id, _ := fields["photo"].(string)
+			if r.status != tc.status || code != tc.code || !media.ValidID(id) {
+				t.Fatalf("%d %s", r.status, strings.TrimSpace(r.raw))
+			}
+			if s.rev() != rev {
+				t.Errorf("the tree changed: revision %d -> %d", rev, s.rev())
+			}
+			if d := s.admin.person(person); len(d.Person.Photos) != 0 {
+				t.Errorf("the photo was attached: %+v", d.Person.Photos)
+			}
+			if !s.fileIn(store.DirMedia, id) {
+				t.Error("the stored photo was not kept")
+			}
+		})
 	}
 }

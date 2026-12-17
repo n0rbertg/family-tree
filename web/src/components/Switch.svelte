@@ -78,4 +78,16 @@
     color: var(--color-toggle-on-text);
     font-weight: var(--font-weight-strong);
   }
+
+  /* High contrast (Windows "Contrast themes"): the browser puts its own
+     colours on every frame and drops the inner shadow, so the chosen one
+     would be told by its weight alone. It takes the system's colours of a
+     selected item instead, which every contrast theme keeps apart. */
+  @media (forced-colors: active) {
+    button[aria-pressed='true'] {
+      border-color: SelectedItem;
+      background: SelectedItem;
+      color: SelectedItemText;
+    }
+  }
 </style>

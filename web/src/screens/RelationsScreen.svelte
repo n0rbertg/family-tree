@@ -250,7 +250,7 @@
           <ul>
             {#each group as row (row.key)}
               <li class="row" data-row={row.key} data-leaver={row.leaver}>
-                <p class="who">
+                <p class="who" id="{id}-who-{row.key}">
                   <span class="name">{label(row)}</span>
                   {#if row.relative}<span class="soft">
                       <Years person={row.relative} {lang} />
@@ -354,6 +354,7 @@
                         type="button"
                         id="{id}-edit-{row.key}"
                         class="d-btn"
+                        aria-describedby="{id}-who-{row.key}"
                         onclick={() => openMarriage(row)}
                       >
                         <EditIcon /><span>{t(lang, 'rel.marriage.edit')}</span>
@@ -363,6 +364,7 @@
                       type="button"
                       id="{id}-remove-{row.key}"
                       class="d-btn d-btn-quiet"
+                      aria-describedby="{id}-who-{row.key}"
                       data-action="remove"
                       onclick={() => askRemove(row)}
                     >

@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import type { Lang, MessageKey } from '../../src/lib/i18n';
 
-function catalogue(lang: Lang): Record<string, string> {
+export function catalogue(lang: Lang): Record<string, string> {
   const file = new URL(`../../../internal/i18n/${lang}.json`, import.meta.url);
   return JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>;
 }

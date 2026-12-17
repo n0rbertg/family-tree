@@ -28,6 +28,7 @@
     adminPage,
     adminPath,
     PAGE_TITLES,
+    pageTitle,
     parentPage,
     type AdminPage,
   } from '../../lib/admin/pages';
@@ -69,6 +70,8 @@
     onchange?: (change: Change) => void;
     /** The tree is at this revision now (somebody else changed it): fetch it if behind. */
     onrev?: (rev: number) => void;
+    /** The page's name for the browser's tab and history ("Lomtár – Adminisztráció"). */
+    ontitle?: (title: string) => void;
     /** The tests pass their own. */
     api?: AdminApi;
   }
@@ -82,6 +85,7 @@
     ontree,
     onchange,
     onrev,
+    ontitle,
     api = adminApi,
   }: Props = $props();
 
@@ -159,6 +163,16 @@
     if (isAdmin) void admin.refresh();
     const timer = window.setInterval(() => admin.tick(), 5000);
     return () => window.clearInterval(timer);
+  });
+
+  // Every page names itself in the title, in the language of the page, so
+  // that the tab, the history and a screen reader's "where am I" tell the
+  // pages of the admin area apart.
+  $effect(() => {
+    const key = pageTitle(page);
+    const area = t(lang, 'admin.title');
+    const name = key === null ? t(lang, 'missing.title') : t(lang, key);
+    ontitle?.(page.kind === 'home' ? area : `${name} – ${area}`);
   });
 
   // Leaving the admin area: whatever waited for the password is given up,

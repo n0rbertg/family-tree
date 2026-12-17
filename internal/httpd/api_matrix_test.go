@@ -13,12 +13,15 @@ import (
 	"familytree/internal/tree"
 )
 
-// The auth matrix: every route of the
-// API x {no proxy secret, anonymous, viewer, editor, admin, admin with the
-// admin window open}. The routes come from the server's own table, the
-// expected answer from the table's columns, and wantTable pins the columns
-// themselves, so that neither a new route nor a loosened one gets past
-// unnoticed.
+// The auth matrix: every route of the API x {no proxy secret, anonymous,
+// viewer, editor, admin, admin with the admin window open, a device that
+// signed out, a session that ran out, a disabled account, an editor made a
+// viewer after signing in, an administrator with the window open made an
+// editor}. The routes come from the server's own table, the expected answer
+// from the table's columns, and wantTable pins the columns themselves, so
+// that neither a new route nor a loosened one gets past unnoticed. The
+// routes outside the table (the health probe, the app, the API's 404) are
+// pinned by TestEveryRegisteredRouteIsInTheMatrix.
 
 type actor int
 
@@ -29,12 +32,38 @@ const (
 	actEditor
 	actAdmin
 	actAdminStepUp
+	// A browser that still sends the cookie of a device that was signed
+	// out, of a session that ran out (180 days unused), of an account that
+	// was disabled after it signed in: each is nobody.
+	actSignedOut
+	actExpired
+	actDisabled
+	// Roles lowered while the device stays signed in: the new role applies
+	// to the very next request, and an open admin window closes.
+	actEditorMadeViewer
+	actAdminMadeEditor
 )
 
-var actors = []actor{actNoSecret, actAnonymous, actViewer, actEditor, actAdmin, actAdminStepUp}
+var actors = []actor{actNoSecret, actAnonymous, actViewer, actEditor, actAdmin, actAdminStepUp,
+	actSignedOut, actExpired, actDisabled, actEditorMadeViewer, actAdminMadeEditor}
 
 func (a actor) String() string {
-	return [...]string{"no proxy secret", "anonymous", "viewer", "editor", "admin", "admin + step-up"}[a]
+	return [...]string{"no proxy secret", "anonymous", "viewer", "editor", "admin", "admin + step-up",
+		"signed-out device", "expired session", "disabled account", "editor made viewer",
+		"admin + step-up made editor"}[a]
+}
+
+// like is the actor of the first six whose answers a must get.
+func (a actor) like() actor {
+	switch a {
+	case actSignedOut, actExpired, actDisabled:
+		return actAnonymous
+	case actEditorMadeViewer:
+		return actViewer
+	case actAdminMadeEditor:
+		return actEditor
+	}
+	return a
 }
 
 func (a actor) role() auth.Role {
@@ -198,6 +227,89 @@ func TestRouteTableIsTheContract(t *testing.T) {
 	}
 }
 
+// fixedRoutes are the routes registered outside the API's table, each with
+// a request and what every caller who came through the proxy gets for it,
+// signed in or not: none of them looks at a session.
+var fixedRoutes = map[string]struct {
+	path   string
+	status int
+	ctype  string
+}{
+	"GET /healthz": {path: "/healthz", status: http.StatusOK, ctype: "text/plain; charset=utf-8"},
+	"/api/":        {path: "/api/nothing", status: http.StatusNotFound, ctype: "application/json"},
+	"/":            {path: "/", status: http.StatusOK, ctype: "text/html; charset=utf-8"},
+}
+
+// patternRecorder is a router that only lists what is registered on it.
+type patternRecorder struct{ patterns []string }
+
+func (p *patternRecorder) Handle(pattern string, _ http.Handler) {
+	p.patterns = append(p.patterns, pattern)
+}
+
+// Every pattern the server registers is either a row of the API's table
+// (and so of wantTable and TestAuthMatrix) or one of fixedRoutes. A route
+// put on the router any other way fails here until it has a row, and the
+// fixed routes answer every caller as listed, without the proxy secret
+// with the bare 403.
+func TestEveryRegisteredRouteIsInTheMatrix(t *testing.T) {
+	rec := &patternRecorder{}
+	newAPIEnv(t, envOptions{}).srv.routes(rec)
+	seen := map[string]bool{}
+	for _, p := range rec.patterns {
+		if seen[p] {
+			t.Errorf("%s is registered twice", p)
+		}
+		seen[p] = true
+		_, inTable := wantTable[p]
+		_, fixed := fixedRoutes[p]
+		if !inTable && !fixed {
+			t.Errorf("%s is registered but has no row in the matrix: add it to the API's table "+
+				"(api_routes.go, wantTable, the samples, docs/API.md) or to fixedRoutes", p)
+		}
+	}
+	for p := range wantTable {
+		if !seen[p] {
+			t.Errorf("%s is in wantTable but not registered", p)
+		}
+	}
+	for p := range fixedRoutes {
+		if !seen[p] {
+			t.Errorf("%s is in fixedRoutes but not registered", p)
+		}
+	}
+
+	w := newWorld(t, false)
+	for p, fr := range fixedRoutes {
+		for _, a := range actors {
+			r := w.send(&route{method: http.MethodGet}, sample{path: fr.path}, a)
+			if a == actNoSecret {
+				if r.status != http.StatusForbidden || r.raw != "forbidden\n" {
+					t.Errorf("%s as %s: %d %q, want a bare 403", p, a, r.status, r.raw)
+				}
+				continue
+			}
+			if r.status != fr.status || r.header.Get("Content-Type") != fr.ctype {
+				t.Errorf("%s as %s: %d %s, want %d %s", p, a, r.status, r.header.Get("Content-Type"), fr.status, fr.ctype)
+			}
+			// Nothing outside the API signs a device in or out.
+			if r.setCookie != nil && a.like() == actAnonymous {
+				t.Errorf("%s as %s: a cookie was set", p, a)
+			}
+			// A method that changes something is not taken anywhere here,
+			// also not from the application's own page.
+			post := w.send(&route{method: http.MethodPost}, sample{path: fr.path, body: func() any { return map[string]any{} }}, a)
+			want := http.StatusMethodNotAllowed
+			if p == "/api/" {
+				want = http.StatusNotFound
+			}
+			if post.status != want {
+				t.Errorf("%s as %s, POST: %d, want %d", p, a, post.status, want)
+			}
+		}
+	}
+}
+
 // world is a site with one browser per actor and things to address.
 type world struct {
 	e       *apiEnv
@@ -230,10 +342,49 @@ func newWorld(t *testing.T, emptyTree bool) *world {
 	w.clients[actAdminStepUp] = up
 	// The same administrator on a second device: no admin window there.
 	w.clients[actAdmin] = e.join(token, uaPixel)
+	// A session that runs out: unused for longer than auth.SessionIdle,
+	// while the administrator's two devices are used now and then and so
+	// stay signed in. The admin window is opened again afterwards.
+	expired := e.member(up, "Fekete Ottó", auth.RoleEditor, uaWindows)
+	for _, step := range []time.Duration{auth.SessionIdle / 2, auth.SessionIdle/2 + day} {
+		e.clock.Add(step)
+		up.get("/api/me").ok()
+		w.clients[actAdmin].get("/api/me").ok()
+	}
+	expired.get("/api/me").refused(http.StatusUnauthorized, CodeNotSignedIn)
+	up.post("/api/admin/stepup", map[string]string{"password": adminPassword}).ok()
+	w.clients[actExpired] = expired
+
 	w.clients[actEditor] = e.member(up, "Nagy Réka", auth.RoleEditor, uaWindows)
 	w.clients[actViewer] = e.member(up, "Tóth Bence", auth.RoleViewer, uaIPhone)
 	w.clients[actAnonymous] = e.browser(uaWindows)
 	w.clients[actNoSecret] = e.browser(uaWindows)
+
+	// A device that signed out, its cookie kept.
+	out := e.member(up, "Pintér Zsuzsa", auth.RoleEditor, uaPixel)
+	cookie := out.cookie
+	out.post("/api/signout", nil).ok()
+	out.cookie = cookie
+	w.clients[actSignedOut] = out
+
+	// An account disabled while its device is signed in.
+	disabled := e.member(up, "Balogh Imre", auth.RoleEditor, uaIPhone)
+	up.post("/api/admin/accounts/"+disabled.account+"/disable", nil).ok()
+	w.clients[actDisabled] = disabled
+
+	// An editor made a viewer, signed in all along.
+	viewerNow := e.member(up, "Lakatos Erika", auth.RoleEditor, uaWindows)
+	viewerNow.get("/api/me").ok()
+	up.post("/api/admin/accounts/"+viewerNow.account+"/role", map[string]string{"role": "viewer"}).ok()
+	w.clients[actEditorMadeViewer] = viewerNow
+
+	// A second administrator with the admin window open, made an editor.
+	_, adminToken := e.invite(up, "Kertész Pál", auth.RoleAdmin)
+	editorNow := e.join(adminToken, uaPixel)
+	editorNow.post("/api/admin/stepup/password", map[string]string{"new": otherPassword}).ok()
+	editorNow.get("/api/admin/accounts").ok()
+	up.post("/api/admin/accounts/"+editorNow.account+"/role", map[string]string{"role": "editor"}).ok()
+	w.clients[actAdminMadeEditor] = editorNow
 
 	target := e.member(up, "Szabó Ilona", auth.RoleEditor, uaPixel)
 	w.target = target.account
@@ -450,6 +601,7 @@ func (w *world) samples() map[string]sample {
 // expect is what the table says an actor gets from a route, for the
 // samples above.
 func expect(rt *route, a actor) (status int, code string) {
+	a = a.like()
 	switch {
 	case a == actNoSecret:
 		return http.StatusForbidden, ""
@@ -577,6 +729,17 @@ func TestEveryMutatingRouteRefusesForeignRequests(t *testing.T) {
 		{"a form's content type", []reqOpt{header("Content-Type", "text/plain")}, 415, CodeUnsupportedMediaType},
 		{"a content type with a parameter", []reqOpt{header("Content-Type", "application/json; charset=utf-8")}, 415, CodeUnsupportedMediaType},
 		{"no content type", []reqOpt{without("Content-Type")}, 415, CodeUnsupportedMediaType},
+		{"a sibling site, without Origin", []reqOpt{header("Sec-Fetch-Site", "same-site"), without("Origin")}, 403, CodeCrossOrigin},
+		{"another site claiming this origin", []reqOpt{header("Sec-Fetch-Site", "cross-site")}, 403, CodeCrossOrigin},
+		{"an opaque origin", []reqOpt{header("Origin", "null"), without("Sec-Fetch-Site")}, 403, CodeCrossOrigin},
+		{"the English alias name as origin", []reqOpt{header("Origin", "https://family.example.org")}, 403, CodeCrossOrigin},
+		{"this name with a port", []reqOpt{header("Origin", "https://"+testHost+":443")}, 403, CodeCrossOrigin},
+		{"Sec-Fetch-Site twice", []reqOpt{headers("Sec-Fetch-Site", "same-origin")}, 403, CodeCrossOrigin},
+		{"Origin twice", []reqOpt{headers("Origin", "https://evil.example.org")}, 403, CodeCrossOrigin},
+		{"a typed address on another site", []reqOpt{header("Sec-Fetch-Site", "none"), header("Origin", "https://evil.example.org")}, 403, CodeCrossOrigin},
+		{"a form's urlencoded content type", []reqOpt{header("Content-Type", "application/x-www-form-urlencoded")}, 415, CodeUnsupportedMediaType},
+		{"a form's multipart content type", []reqOpt{header("Content-Type", "multipart/form-data; boundary=x")}, 415, CodeUnsupportedMediaType},
+		{"two content types", []reqOpt{headers("Content-Type", "application/json")}, 415, CodeUnsupportedMediaType},
 	}
 	before := w.snapshot()
 	n := 0

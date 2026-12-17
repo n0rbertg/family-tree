@@ -6,7 +6,7 @@
   // no record of. Reading needs the admin role only; marking as read needs
   // the admin password (a device merely signed in to an administrator's
   // account must not make a warning disappear).
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { format, t } from '../../lib/i18n';
   import { inApp } from '../../lib/links';
   import type { Failure } from '../../lib/messages';
@@ -39,6 +39,7 @@
     busy = false;
     if (!outcome.done) {
       fail = outcome.failure;
+      await keepFocus(null);
       return;
     }
     const time = new Date().toISOString();
@@ -49,6 +50,33 @@
         notice.read === undefined && marked(notice) ? { ...notice, read: time } : notice,
       ),
     });
+    await keepFocus('ids' in which ? (which.ids[0] ?? null) : null);
+  }
+
+  /**
+   * The pressed button was switched off while the answer was on its way, and
+   * a notice marked as read loses its button: the focus goes on to the next
+   * unread notice's "Olvasottnak jelölöm" (one after the other with the
+   * keyboard), else to the heading of the list, under which the line that
+   * counts the unread ones, or what went wrong, is read out by itself (both
+   * are live regions; focused, they would be read a second time). Focus
+   * that is somewhere is left alone.
+   */
+  async function keepFocus(after: number | null): Promise<void> {
+    await tick();
+    const active = document.activeElement;
+    if (active !== null && active !== document.body && active.isConnected) return;
+    const part = document.querySelector('[data-part="notices"]');
+    const buttons = [...(part?.querySelectorAll<HTMLElement>('[data-action="read"]') ?? [])];
+    const ids = notices.value?.notices.map((notice) => notice.id) ?? [];
+    const next =
+      after === null
+        ? undefined
+        : buttons.find((button) => {
+            const id = Number(button.closest('[data-id]')?.getAttribute('data-id'));
+            return ids.indexOf(id) > ids.indexOf(after);
+          });
+    (next ?? part?.querySelector<HTMLElement>('h2'))?.focus();
   }
 </script>
 
@@ -81,7 +109,7 @@
 </section>
 
 <section class="adm-section" aria-labelledby="notices-title" data-part="notices">
-  <h2 id="notices-title">{t(lang, 'admin.notices.list')}</h2>
+  <h2 id="notices-title" tabindex="-1">{t(lang, 'admin.notices.list')}</h2>
   {#if fail}<Problem {lang} failure={fail} />{/if}
   {#if notices.failure || notices.cancelled}
     <Problem
@@ -96,7 +124,7 @@
   {:else if notices.value.notices.length === 0}
     <p>{t(lang, 'admin.notices.none')}</p>
   {:else}
-    <p data-unread={notices.value.unread}>
+    <p data-unread={notices.value.unread} role="status">
       {notices.value.unread > 0
         ? format(lang, 'admin.home.unread', { n: notices.value.unread })
         : t(lang, 'admin.home.noUnread')}
@@ -117,7 +145,7 @@
     <ul class="adm-list">
       {#each notices.value.notices as notice (notice.id)}
         {@const unread = notice.read === undefined}
-        <li class="adm-card" data-notice={notice.kind} data-unread={unread}>
+        <li class="adm-card" data-notice={notice.kind} data-unread={unread} data-id={notice.id}>
           {#if unread}<strong class="adm-tag">{t(lang, 'admin.notice.new')}</strong>{/if}
           <p id="notice-{notice.id}">{noticeText(notice, lang)}</p>
           <p class="adm-soft">

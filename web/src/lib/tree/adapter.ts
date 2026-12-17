@@ -15,6 +15,7 @@ import {
   type TreeIndex,
   type ViewModel,
 } from './model';
+import { DIRECTION_CONTROLS } from './names';
 
 export interface Adapted {
   index: TreeIndex;
@@ -36,15 +37,7 @@ const ids = (value: unknown): string[] =>
     ? value.filter((id): id is string => typeof id === 'string' && id !== '')
     : [];
 
-/**
- * The explicit direction controls (U+202A–U+202E embeddings and overrides,
- * U+2066–U+2069 isolates). An imported GEDCOM file may carry them; in a name
- * they would turn round the text after it wherever the name is put into a
- * sentence ("Szülei: {a} és {b}"), and a name never needs them: the letters
- * of a right-to-left script still show the right way without them.
- */
-const DIRECTION_CONTROLS = /[\u202a-\u202e\u2066-\u2069]/gu;
-
+// Every part of a name loses its direction controls (names.ts says why).
 const namePart = (value: unknown): string | undefined =>
   text(value)?.replace(DIRECTION_CONTROLS, '');
 

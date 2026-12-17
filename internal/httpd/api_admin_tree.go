@@ -337,7 +337,7 @@ func (s *Server) apiExport(c *call) (any, error) {
 		h.Set("Content-Length", strconv.Itoa(len(data)))
 		h.Set("X-FT-Rev", strconv.FormatInt(rev, 10))
 		c.w.WriteHeader(http.StatusOK)
-		if _, err := copyChunked(c.w, data); err != nil {
+		if _, err := copyChunked(s.rechecked(c), data); err != nil {
 			s.auditTree(c, auditEventExport, auth.OutcomeFailed, map[string]string{"format": format, "rev": fmt.Sprint(rev)})
 			panic(http.ErrAbortHandler)
 		}
@@ -346,7 +346,7 @@ func (s *Server) apiExport(c *call) (any, error) {
 	}
 	h.Set("Content-Type", "application/zip")
 	c.w.WriteHeader(http.StatusOK)
-	info, err := s.tree.ExportZIP(c.w)
+	info, err := s.tree.ExportZIP(s.rechecked(c))
 	detail := map[string]string{"format": format, "rev": fmt.Sprint(info.Rev), "photos": fmt.Sprint(info.Photos)}
 	if len(info.Missing) > 0 {
 		detail["missing"] = fmt.Sprint(len(info.Missing))
@@ -361,6 +361,36 @@ func (s *Server) apiExport(c *call) (any, error) {
 	}
 	s.auditTree(c, auditEventExport, auth.OutcomeOK, detail)
 	return answered{}, nil
+}
+
+// downloadRecheck is how often a download asks again who is fetching it
+// (Server.recheck). A download has no total time limit, so without this a
+// device signed out or an account disabled would keep receiving it for as
+// long as the transfer keeps moving.
+const downloadRecheck = 5 * time.Second
+
+// rechecked is the response body of a download: before a write, at most
+// every downloadRecheck, it asks recheck, and a refusal fails the write, so
+// the download breaks off (the handlers abort, the client sees a failed
+// transfer, never a whole one).
+func (s *Server) rechecked(c *call) io.Writer {
+	return &recheckWriter{s: s, c: c}
+}
+
+type recheckWriter struct {
+	s    *Server
+	c    *call
+	next time.Time
+}
+
+func (w *recheckWriter) Write(p []byte) (int, error) {
+	if now := w.s.now(); !now.Before(w.next) {
+		if err := w.s.recheck(w.c); err != nil {
+			return 0, err
+		}
+		w.next = now.Add(downloadRecheck)
+	}
+	return w.c.w.Write(p)
 }
 
 // copyChunked writes data in pieces, so that each write of a slow download
@@ -650,7 +680,7 @@ func (s *Server) apiSnapshotFile(c *call) (any, error) {
 	h.Set("Content-Length", strconv.Itoa(len(data)))
 	h.Set("Content-Disposition", `attachment; filename="csaladfa-`+name[:len(name)-len(".gz")]+`"`)
 	c.w.WriteHeader(http.StatusOK)
-	if _, err := copyChunked(c.w, data); err != nil {
+	if _, err := copyChunked(s.rechecked(c), data); err != nil {
 		panic(http.ErrAbortHandler)
 	}
 	return answered{}, nil

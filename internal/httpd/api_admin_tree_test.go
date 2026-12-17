@@ -474,6 +474,53 @@ func TestExportZipWhileTheTreeChanges(t *testing.T) {
 	}
 }
 
+// A download is asked again who is fetching it while it runs: a device
+// signed out in the middle of an export gets no more of it, and the archive
+// it has is cut off, never whole.
+func TestExportStopsWhenTheDeviceIsSignedOut(t *testing.T) {
+	e := newAPIEnv(t, envOptions{fixture: "small"})
+	admin := e.firstAdmin()
+	// A photo that does not compress, so that the archive takes many writes.
+	m := mediatest.Quadrants(600, 400)
+	x := uint32(2463534242)
+	for i := range m.Pix {
+		x ^= x << 13
+		x ^= x >> 17
+		x ^= x << 5
+		m.Pix[i] = byte(x)
+	}
+	admin.upload("/api/media/upload?person="+homePerson, mediatest.JPEG(m), "image/jpeg").ok()
+
+	req := httptest.NewRequest(http.MethodGet, "/api/admin/export?format=zip", nil)
+	req.Host = testHost
+	req.Header.Set(ProxySecretHeader, testSecret)
+	req.Header.Set(RealIPHeader, admin.ip)
+	req.Header.Set("User-Agent", admin.ua)
+	req.Header.Set("Sec-Fetch-Site", "same-origin")
+	req.AddCookie(&http.Cookie{Name: SessionCookie, Value: admin.cookie})
+	w := &blockingWriter{h: http.Header{}, started: make(chan struct{}), resume: make(chan struct{})}
+	done := make(chan any)
+	go func() {
+		defer func() { done <- recover() }()
+		e.srv.Handler().ServeHTTP(w, req)
+	}()
+	<-w.started
+	if err := e.auth.SignOut(admin.cookie); err != nil {
+		t.Fatal(err)
+	}
+	e.clock.Add(time.Minute)
+	close(w.resume)
+	if v := <-done; v != http.ErrAbortHandler {
+		t.Fatalf("the export was not broken off (panic %v), %d bytes sent", v, w.buf.Len())
+	}
+	if _, err := zip.NewReader(bytes.NewReader(w.buf.Bytes()), int64(w.buf.Len())); err == nil {
+		t.Errorf("a whole archive reached a device that was signed out")
+	}
+	if !e.audited(auditEventExport, auth.OutcomeFailed) {
+		t.Errorf("the broken export is not in the audit log")
+	}
+}
+
 func TestHistoryAndRevertByAccount(t *testing.T) {
 	e := newAPIEnv(t, envOptions{fixture: "small"})
 	admin := e.firstAdmin()

@@ -145,7 +145,7 @@ func (s *Server) apiRoutes() []route {
 }
 
 // registerAPI puts the table on the router.
-func (s *Server) registerAPI(mux *http.ServeMux) {
+func (s *Server) registerAPI(mux router) {
 	s.table = s.apiRoutes()
 	for i := range s.table {
 		rt := &s.table[i]

@@ -133,9 +133,16 @@ func (s *Server) apiUpload(c *call) (any, error) {
 	// user was looking at, and an upload takes long enough for somebody
 	// else's edit to come in between. What can stand in the way (the
 	// person is gone, the tree is read-only) is checked inside the change.
-	res, err := s.tree.Apply(account, tree.AnyRev, func(t *tree.Tree) (tree.ChangeSet, error) {
-		return t.AddPhoto(person, stored.ID)
-	})
+	// Who is uploading is asked again first: the body and the decoder can
+	// take minutes, in which the device may have been signed out, the
+	// account disabled or made a viewer.
+	err = s.recheck(c)
+	var res tree.Result
+	if err == nil {
+		res, err = s.tree.Apply(account, tree.AnyRev, func(t *tree.Tree) (tree.ChangeSet, error) {
+			return t.AddPhoto(person, stored.ID)
+		})
+	}
 	switch {
 	case errors.Is(err, tree.ErrAlreadyLinked):
 		// The same photo again (a retry whose first answer was lost):

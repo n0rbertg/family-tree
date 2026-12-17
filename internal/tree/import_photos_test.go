@@ -202,6 +202,13 @@ func TestCanonicalFits(t *testing.T) {
 	if err := canonicalFits(lines); !errors.Is(err, ErrTreeTooLarge) {
 		t.Errorf("a million lines and one: %v", err)
 	}
+	recs := bytes.Repeat([]byte("0 @I1@ INDI\n"), 200_001)
+	if err := canonicalFits(recs); !errors.Is(err, ErrTreeTooLarge) {
+		t.Errorf("200,000 records and one: %v", err)
+	}
+	if err := canonicalFits(recs[len("0 @I1@ INDI\n"):]); err != nil {
+		t.Errorf("200,000 records: %v", err)
+	}
 	if err := canonicalFits([]byte("0 HEAD\n0 TRLR\n")); err != nil {
 		t.Errorf("a small file: %v", err)
 	}

@@ -306,9 +306,11 @@
     const person = personId === null ? undefined : index?.persons.get(personId);
     return person ? fullName(person, lang) || t(lang, 'tree.unknownName') : null;
   };
+  /** The admin area's page names itself (AdminFrame, `ontitle`): its chunk has the words. */
+  let adminTitle = $state<string | null>(null);
   const title = $derived.by((): string => {
     const site = t(lang, 'site.name');
-    if (route.name === 'admin') return `${t(lang, 'admin.title')} – ${site}`;
+    if (route.name === 'admin') return `${adminTitle ?? t(lang, 'admin.title')} – ${site}`;
     if (!index) return site;
     let page: string;
     switch (route.name) {
@@ -867,6 +869,7 @@
               store.apply(change);
             }}
             onrev={(rev) => store.noteRev(rev)}
+            ontitle={(name) => (adminTitle = name)}
           />
         {:catch}
           <div class="page">

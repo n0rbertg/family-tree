@@ -167,9 +167,18 @@ const EDGE_LABELS = {
   down: 'tree.more.downLabel',
 } as const;
 
+/** The same for one ("1 more generation", not "1 more generations"). */
+const EDGE_LABELS_ONE = {
+  left: 'tree.more.leftLabel.one',
+  right: 'tree.more.rightLabel.one',
+  up: 'tree.more.upLabel.one',
+  down: 'tree.more.downLabel.one',
+} as const;
+
 /** An edge button's label on the whole map: its word, then the exact count. */
 export function edgeLabel(lang: Lang, side: Side, count: number): string {
-  return `${t(lang, EDGE_WORDS[side])}: ${format(lang, EDGE_LABELS[side], { n: count })}`;
+  const labels = count === 1 ? EDGE_LABELS_ONE : EDGE_LABELS;
+  return `${t(lang, EDGE_WORDS[side])}: ${format(lang, labels[side], { n: count })}`;
 }
 
 /** The boxes and lines near the window (`drawn`, in layout px), found with the row index. */

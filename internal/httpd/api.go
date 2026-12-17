@@ -356,6 +356,34 @@ func (s *Server) authenticate(r *http.Request) (*auth.Identity, string, error) {
 	return nil, "", auth.ErrNoSession
 }
 
+// recheck asks again, in the middle of a long request, whether its session
+// still exists and its account may still call the route: enforce checks
+// once, at the start, and an upload or a download can run for minutes. A
+// device signed out, an account disabled or a role lowered meanwhile thus
+// stops the request before it changes the tree or sends more of it. The
+// admin window is not asked again (a download may outlast it; it was open
+// when the request began). The cookie is left as enforce set it: a value
+// offered here would be the one already sent, and the value the browser
+// has moved on from must not be handed back to it.
+func (s *Server) recheck(c *call) error {
+	if c.rt.role == "" || c.id == nil {
+		return nil
+	}
+	id, err := s.auth.Authenticate(c.token)
+	if err == nil && id.Account.ID != c.id.Account.ID {
+		err = auth.ErrNoSession
+	}
+	if err != nil {
+		return err
+	}
+	if err := id.Require(c.rt.role); err != nil {
+		s.auditRefusal(c, err)
+		return err
+	}
+	c.id = id
+	return nil
+}
+
 // setSessionCookie sends the session cookie: HttpOnly, Secure, SameSite=Lax,
 // Path=/, no Domain. It lives in the browser for as long as the session
 // would without further use.

@@ -13,6 +13,11 @@ import (
 //     restart interval, a baseline frame (SOF0, 8 bits, one or three
 //     components, 1 to PhotoSide pixels a side) and scans, then the end of
 //     image with nothing after it;
+//   - at most one scan per component. The decoder goes over the whole
+//     picture once per scan, so a file of a few megabytes holding the same
+//     scan a thousand times would keep the server's decoder busy for most
+//     of a minute; Go's encoder writes one scan, and a baseline file never
+//     needs more than one per component;
 //   - no APPn segment (EXIF, GPS, ICC profile, XMP, Photoshop/IPTC), no
 //     comment, except a bare JFIF header (APP0 without a thumbnail), which
 //     says nothing about the photo and which a later Go encoder might add.
@@ -29,7 +34,7 @@ func checkNormalised(data []byte) (width, height int, err error) {
 		return 0, 0, bad("no JPEG start")
 	}
 	p := 2
-	sof, scans := false, 0
+	sof, scans, comps := false, 0, 0
 	for {
 		if p+2 > len(data) {
 			return 0, 0, bad("ends without an end marker")
@@ -45,6 +50,9 @@ func checkNormalised(data []byte) (width, height int, err error) {
 			}
 			if !sof || scans == 0 {
 				return 0, 0, bad("no picture")
+			}
+			if scans > comps {
+				return 0, 0, bad("%d scans of %d components", scans, comps)
 			}
 			return width, height, nil
 		}
@@ -79,6 +87,7 @@ func checkNormalised(data []byte) (width, height int, err error) {
 			if (nc != 1 && nc != 3) || len(seg) != 6+3*nc {
 				return 0, 0, bad("%d components", nc)
 			}
+			comps = nc
 			if width < 1 || height < 1 || width > PhotoSide || height > PhotoSide {
 				return 0, 0, bad("size %dx%d", width, height)
 			}

@@ -1007,8 +1007,22 @@ func canonicalFits(data []byte) error {
 		return &ImportError{Code: ImportTooLarge, Detail: fmt.Sprintf("the tree file would be %d bytes, more than %d", len(data), lim.MaxBytes), Err: ErrTreeTooLarge}
 	case bytes.Count(data, []byte{'\n'}) > lim.MaxLines:
 		return &ImportError{Code: ImportTooLarge, Detail: fmt.Sprintf("the tree file would have more than %d lines", lim.MaxLines), Err: ErrTreeTooLarge}
+	case canonicalRecords(data) > lim.MaxRecords:
+		return &ImportError{Code: ImportTooLarge, Detail: fmt.Sprintf("the tree file would have more than %d records", lim.MaxRecords), Err: ErrTreeTooLarge}
 	}
 	return nil
+}
+
+// canonicalRecords counts the records of a canonical tree file (its level-0
+// lines, HEAD and TRLR included), as gedcom.Parse counts them against
+// MaxRecords. No value holds a line break, so every record starts a line
+// with "0 ".
+func canonicalRecords(data []byte) int {
+	n := bytes.Count(data, []byte("\n0 "))
+	if bytes.HasPrefix(data, []byte("0 ")) {
+		n++
+	}
+	return n
 }
 
 // keepImportLocked files the upload in imports/ under a dated name. Of a

@@ -620,7 +620,9 @@ a few photos are processed one after the other, the rest are turned away unread)
 meanwhile, the tree is read-only, the disk filled up in between), the error carries the photo's id:
 `{"error":{"code":"needs-admin","photo":"3f9a…c210"}}`. The page keeps the id and attaches it later with
 `POST /api/people/{id}/photos`; the picture need not be sent again. A stored photo that nobody has is moved to the
-trash after a day.
+trash after a day. Who is uploading is asked again just before the photo is attached: if the device was signed out
+or the account disabled while the picture was on its way, the answer is `401 not-signed-in`, if the account was made
+a viewer `403 forbidden`, each with the photo's id, and the tree is not changed.
 
 Errors of the picture — each says what the page tells the user (`internal/i18n`, keys `photo.error.*`):
 
@@ -1028,8 +1030,8 @@ import-not-gedcom`, `422 import-charset` (a character set the server cannot read
 `422 import-zip` (a ZIP that is not our export: an entry other than `tree.ged` and `media/<sha256>.jpg`, a photo
 whose content is not its name, no `tree.ged`), `422 import-invalid-tree` with `problems` (`[{code, severity,
 records}]`: an ancestor loop, …), `413 import-too-large` (`maxGedcom`, `maxZip`; also a file within those limits
-whose tree, written out the way the server keeps it, would be over 20 MiB or a million lines: the server could not
-read it back), `507 storage-full`, `400 body-incomplete`.
+whose tree, written out the way the server keeps it, would be over 20 MiB, a million lines or 200,000 records: the
+server could not read it back), `507 storage-full`, `400 body-incomplete`.
 
 **`POST /api/admin/import/confirm`** `{"token": "…"}` → the import is carried out: the forced snapshot, then the file
 replaces the tree (accounts stay linked to their people by `_UID`):
@@ -1052,7 +1054,9 @@ header `X-FT-Rev`). `zip`: `tree.ged` and `media/<id>.jpg` of every photo it ref
 (`application/zip`); never the accounts, the journal, settings or logs. It is the tree as it was when the export
 began, whatever changes meanwhile. A photo that cannot be found is left out (`missing` in the audit entry). If the
 archive breaks off, the connection is cut, so the download fails rather than ending as if whole. There is no time
-limit on the whole download, only on a pause of 60 seconds. Anything else in the query: `400 invalid-input`
+limit on the whole download, only on a pause of 60 seconds; every few seconds the download asks again whether the
+device is still signed in to an administrator's account (the admin window is not asked again), and if not it is cut
+off the same way. The same holds for `GET /api/admin/snapshots/{name}`. Anything else in the query: `400 invalid-input`
 (`field` `format`). A `HEAD` request is `404 not-found`: the export is made only for a download (and only a download
 is audited); the same holds for `GET /api/admin/snapshots/{name}`.
 
@@ -1265,7 +1269,7 @@ administrators.
 | 500 | `internal` | | A bug; details are in the server log only. |
 | 503 | `needs-admin` | | The tree is read-only until an administrator has repaired it. |
 | 503 | `unavailable` | | The account data cannot be read (also on `GET /api/public`), or the server is shutting down. |
-| 507 | `storage-full` | | The quota is used up or the disk is below its floor, or the tree would grow beyond what the server can read back (20 MiB, a million lines); nothing was changed. |
+| 507 | `storage-full` | | The quota is used up or the disk is below its floor, or the tree would grow beyond what the server can read back (20 MiB, a million lines, 200,000 records); nothing was changed. |
 | 507 | `not-saved` | | A sign-out, disabling or similar **is in effect** but could not be written to disk yet. The server tries again every 20 seconds and at every later change; until one of them succeeds `/healthz` answers `503`, and a restart of the server would undo the action. Tell the administrator that it worked but that the disk is full, and that the server must not be restarted before space is freed. |
 
 Outside `/api/`: a request that did not come through the reverse proxy (no proxy secret) or names another host gets a bare

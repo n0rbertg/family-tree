@@ -232,3 +232,37 @@ export const PAGE_TITLES: Partial<Record<AdminPage['kind'], MessageKey>> = {
   backup: 'admin.section.backup',
   repair: 'admin.repair.title',
 };
+
+/**
+ * What a page is called in the browser's tab and history, in the admin
+ * area's own words: the same as its heading, except one account's page,
+ * which is named by the list it belongs to (no name of anybody in a title
+ * that the browser keeps). Null for a page that does not exist.
+ */
+export function pageTitle(page: AdminPage): MessageKey | null {
+  switch (page.kind) {
+    case 'home':
+      return 'admin.title';
+    case 'accounts':
+    case 'account':
+      return 'admin.section.accounts';
+    case 'accountNew':
+      return 'admin.new.title';
+    case 'accountEdit':
+      return 'admin.edit.title';
+    case 'accountRole':
+      return 'admin.role.title';
+    case 'accountInvite':
+      return 'admin.invite.title';
+    case 'notices':
+      return 'admin.section.notices';
+    case 'settings':
+      return 'admin.section.settings';
+    case 'password':
+      return 'admin.section.password';
+    case 'missing':
+      return null;
+    default:
+      return PAGE_TITLES[page.kind] ?? null;
+  }
+}

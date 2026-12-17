@@ -5,7 +5,7 @@
   import type { Changes } from './lib/change.svelte';
   import type { Drafts } from './lib/drafts';
   import { keepFocusClear } from './lib/focus-clear';
-  import { LANGS, t } from './lib/i18n';
+  import { LANGS, t, type MessageKey } from './lib/i18n';
   import type { Router } from './lib/router.svelte';
   import type { TreeStore } from './lib/tree/store.svelte';
   import Home from './screens/Home.svelte';
@@ -70,10 +70,44 @@
   $effect.pre(() => {
     document.documentElement.dataset.textSize = app.textSize;
   });
-  // The signed-in screens name themselves in the title (Shell.svelte); the
-  // others are the site.
+  // Every screen names itself in the title, so that a tab, the history and a
+  // screen reader's "where am I" tell them apart: the screen's heading, then
+  // the site. A heading that holds a person's name (an expired invite, the
+  // signed-in member's welcome) gives way to a fixed title. The screens with
+  // a tree name themselves in Shell.svelte.
+  const cardTitle = $derived.by((): string => {
+    const site = t(app.lang, 'site.name');
+    const key = ((): MessageKey | null => {
+      switch (app.screen) {
+        case 'welcome':
+          return 'welcome.title';
+        case 'join':
+          return 'join.title';
+        case 'offline':
+          return 'offline.title';
+        case 'password':
+          return 'password.title';
+        case 'start':
+          return 'start.title';
+        case 'problem':
+          switch (app.problem?.kind) {
+            case 'expired':
+              return 'invite.expired.pageTitle';
+            case 'device-limit':
+              return 'invite.deviceLimit.pageTitle';
+            case 'disabled':
+              return 'invite.disabled.title';
+            default:
+              return 'invite.unknown.title';
+          }
+        default:
+          return null;
+      }
+    })();
+    return key === null ? site : `${t(app.lang, key).replace(/\.$/, '')} – ${site}`;
+  });
   $effect(() => {
-    if (!withTree) document.title = t(app.lang, 'site.name');
+    if (!withTree) document.title = cardTitle;
   });
 
   const signedIn = $derived(app.screen === 'home' && app.me !== null);
@@ -123,14 +157,35 @@
   });
 
   // A new screen starts at its heading, for the eye and for a screen reader.
+  // Signing in (Belépés, the admin password, the first person) leads into
+  // the signed-in site, whose heading comes only once the tree is in: it is
+  // waited for, so that the focus does not stay lost at the top of the page
+  // after the button that was pressed has gone. Somewhere else focused in
+  // the meantime (a press, a click) wins.
   $effect(() => {
     const screen = app.screen;
     const before = shown;
     shown = screen;
     if (before === 'loading' || before === screen) return;
+    const until = performance.now() + 10_000;
+    const lost = (): boolean =>
+      document.activeElement === null ||
+      document.activeElement === document.body ||
+      !document.activeElement.isConnected;
+    const heading = (): HTMLElement | null =>
+      (card ?? document.querySelector('main'))?.querySelector<HTMLElement>('h1') ?? null;
     void tick().then(() => {
-      card?.querySelector('h1')?.focus();
       window.scrollTo(0, 0);
+      const look = (): void => {
+        if (shown !== screen) return;
+        const found = heading();
+        if (found) {
+          if (card || lost()) found.focus();
+          return;
+        }
+        if (lost() && performance.now() < until) requestAnimationFrame(look);
+      };
+      look();
     });
   });
 </script>
@@ -269,13 +324,17 @@
     gap: 0.5rem;
   }
 
+  /* Both languages are framed buttons, as in the signed-in bar
+     (components/Switch.svelte): a word without a frame does not look as if
+     it could be pressed. The chosen one has the thicker green frame and
+     bold words. */
   .lang {
     min-width: var(--target);
     min-height: var(--target);
     padding: 0.25rem 1rem;
-    border: 2px solid transparent;
+    border: var(--border-width) solid var(--color-control-border);
     border-radius: var(--radius);
-    background: transparent;
+    background: var(--color-control-bg);
     color: var(--ink);
     font: inherit;
     cursor: pointer;
@@ -284,7 +343,19 @@
   .lang[aria-pressed='true'] {
     border-color: var(--action);
     background: var(--card);
+    box-shadow: inset 0 0 0 2px var(--action);
     font-weight: 600;
+  }
+
+  /* High contrast: the browser's own colours would leave only the weight;
+     the system's colours of a selected item keep the chosen language clear
+     (as in components/Switch.svelte). */
+  @media (forced-colors: active) {
+    .lang[aria-pressed='true'] {
+      border-color: SelectedItem;
+      background: SelectedItem;
+      color: SelectedItemText;
+    }
   }
 
   .card {

@@ -5,7 +5,7 @@
   // removing another administrator's password) asks first, saying what will
   // happen. An account cannot be deleted (the API has no such route: the
   // journal keeps naming who made each change); disabling is the way.
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { ApiError } from '../../lib/api';
   import { format, t } from '../../lib/i18n';
   import { inApp } from '../../lib/links';
@@ -76,6 +76,24 @@
     asking = null;
     if (outcome.done) await then(outcome.value);
     else fail = outcome.failure;
+    await keepFocus();
+  }
+
+  /**
+   * The button that was pressed is gone by now (its question closed, a
+   * signed-out device left the list) or was switched off while the answer
+   * was on its way: the focus goes to the account's name, the heading just
+   * above the sentence that says what came of it, so that a keyboard or
+   * screen reader user goes on from there, not from the top of the page.
+   * Not onto the sentence itself: it is a live region and is read out as it
+   * appears, and focusing it would have it read a second time. Focus that
+   * is somewhere is left alone.
+   */
+  async function keepFocus(): Promise<void> {
+    await tick();
+    const active = document.activeElement;
+    if (active !== null && active !== document.body && active.isConnected) return;
+    document.querySelector<HTMLElement>('.adm-content h1')?.focus();
   }
 
   function endInvite(): Promise<void> {

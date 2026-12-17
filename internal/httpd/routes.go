@@ -5,12 +5,19 @@ import (
 	"strings"
 )
 
+// router is what the routes are registered on: the server's *http.ServeMux,
+// or, in the tests, a recorder that lists every pattern, so that a route
+// added outside the API's table cannot go unnoticed.
+type router interface {
+	Handle(pattern string, h http.Handler)
+}
+
 // routes registers every route: the fixed ones below and the API's table
 // (api_routes.go).
 //
 // Everything is behind the proxy-secret and host checks. "Public" below means
 // only that no session is needed.
-func (s *Server) routes(mux *http.ServeMux) {
+func (s *Server) routes(mux router) {
 	// Public: detail-free health probe (also used by "familytree healthcheck").
 	mux.Handle("GET /healthz", s.health)
 
@@ -65,7 +72,7 @@ func within(l Limits) routeOption {
 // only to requests that passed guardAPI (same origin, X-FT-Request, exact
 // Content-Type). Registration mistakes are programming errors and panic at
 // start.
-func (s *Server) handle(mux *http.ServeMux, pattern string, h http.Handler, opts ...routeOption) {
+func (s *Server) handle(mux router, pattern string, h http.Handler, opts ...routeOption) {
 	method, path, ok := strings.Cut(pattern, " ")
 	if !ok || method == "" || !strings.HasPrefix(path, "/api/") || strings.HasSuffix(path, "/") {
 		panic("httpd: an API route is \"METHOD /api/...\" without a trailing slash, not " + pattern)

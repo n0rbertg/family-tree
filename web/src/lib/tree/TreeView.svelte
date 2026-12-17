@@ -106,6 +106,13 @@
     up: 'tree.more.upLabel',
     down: 'tree.more.downLabel',
   } as const;
+  // English says "1 more generation", not "1 more generations".
+  const EDGE_LABELS_ONE = {
+    left: 'tree.more.leftLabel.one',
+    right: 'tree.more.rightLabel.one',
+    up: 'tree.more.upLabel.one',
+    down: 'tree.more.downLabel.one',
+  } as const;
   const MAX_GENERATIONS = 6;
   const GLIDE_MS = 500;
   /**
@@ -856,7 +863,7 @@
       disabled={count === 0}
       aria-label={whole && wholeModule
         ? wholeModule.edgeLabel(lang, side, count)
-        : format(lang, EDGE_LABELS[side], { n: count })}
+        : format(lang, (count === 1 ? EDGE_LABELS_ONE : EDGE_LABELS)[side], { n: count })}
       onclick={() => reveal(side)}
     >
       <!-- Wide: "← még 3" on one line. Phone: "még" over "← 3". On the

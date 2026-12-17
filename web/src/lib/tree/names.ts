@@ -75,10 +75,22 @@ export function spokenYears(person: Person, word: string): string {
 }
 
 /**
+ * The explicit direction controls (U+202A–U+202E embeddings and overrides,
+ * U+2066–U+2069 isolates). A file made by another program may carry them in
+ * a name; a name never needs them (the letters of a right-to-left script
+ * show the right way without them), and in a sentence they would turn round
+ * the words after the name.
+ */
+export const DIRECTION_CONTROLS = /[\u202a-\u202e\u2066-\u2069]/gu;
+
+/**
  * A name put into a sentence ("Szülei: {a} és {b}"), set apart for the
  * Unicode bidirectional algorithm (FIRST STRONG ISOLATE … POP DIRECTIONAL
  * ISOLATE): a name in a right-to-left script cannot turn the words around it.
+ * Direction controls inside the name are dropped first: a POP DIRECTIONAL
+ * ISOLATE of its own would end the isolation early, and an override after
+ * it would reverse the rest of the sentence.
  */
 export function isolate(name: string): string {
-  return `\u2068${name}\u2069`;
+  return `\u2068${name.replace(DIRECTION_CONTROLS, '')}\u2069`;
 }

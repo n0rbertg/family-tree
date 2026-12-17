@@ -455,13 +455,21 @@
     margin: 0;
   }
 
+  /* "Született" and its date side by side; in a window too narrow for the
+     date's longest part that is kept together ("1939. október 9.,", at A+
+     in 320 px), the date goes under its word instead of sticking out. */
   .facts div {
-    display: grid;
-    grid-template-columns: 7.5rem minmax(0, 1fr);
-    gap: var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-3);
+  }
+
+  .facts dt {
+    flex: 0 0 7.5rem;
   }
 
   .facts dd {
+    flex: 1 1 0;
     margin: 0;
     font-weight: var(--font-weight-strong);
   }

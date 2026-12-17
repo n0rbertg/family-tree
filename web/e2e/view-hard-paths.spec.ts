@@ -89,7 +89,7 @@ test.describe('a page that cannot start', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: hu('welcome.title') })).toBeVisible();
     await expect(page.locator('#start-failed')).toHaveCount(0);
-    await expect(page).toHaveTitle(hu('site.name'));
+    await expect(page).toHaveTitle(`${hu('welcome.title')} – ${hu('site.name')}`);
   });
 });
 

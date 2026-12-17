@@ -51,4 +51,58 @@ export default ts.config(
       ],
     },
   },
+  {
+    // The page itself: no other way for text to become markup, code or an
+    // address that runs code. Names, notes, places and everything the server
+    // sends are drawn by Svelte as text nodes and escaped attribute values;
+    // tests/lint-policy.test.ts proves that each of these rules fires.
+    files: ['src/**/*.ts', 'src/**/*.svelte', 'src/**/*.js'],
+    rules: {
+      'no-eval': 'error',
+      'no-implied-eval': 'error',
+      'no-new-func': 'error',
+      'no-script-url': 'error',
+      'no-restricted-properties': [
+        'error',
+        ...['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'srcdoc'].map((property) => ({
+          property,
+          message:
+            'Text from the tree is never parsed as HTML: set textContent, or let Svelte draw it.',
+        })),
+        ...['write', 'writeln'].map((property) => ({
+          object: 'document',
+          property,
+          message: 'Text from the tree is never parsed as HTML.',
+        })),
+        ...['createContextualFragment', 'parseFromString', 'setHTMLUnsafe'].map((property) => ({
+          property,
+          message: 'Text from the tree is never parsed as HTML.',
+        })),
+      ],
+      'svelte/no-target-blank': ['error', { allowReferrer: false, enforceDynamicLinks: 'always' }],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "SvelteAttribute[key.name='style']",
+          message:
+            'No style="…" attributes: the CSP blocks inline styles. Use a class or a style: directive.',
+        },
+        {
+          // A frame, an object or a <base> has no place on the page (the CSP
+          // refuses them too).
+          selector: 'SvelteElement[name.name=/^(iframe|frame|frameset|object|embed|base)$/]',
+          message: 'No frames, objects or <base> on the page.',
+        },
+        {
+          selector: 'SvelteAttribute[key.name=/^(srcdoc|formaction)$/i]',
+          message: 'No srcdoc or formaction: nothing on the page may run or send elsewhere.',
+        },
+        {
+          // A fixed address that would run code or carry a document of its own.
+          selector: 'SvelteLiteral[value=/^\\s*(javascript|data|vbscript):/i]',
+          message: 'No javascript:, data: or vbscript: addresses.',
+        },
+      ],
+    },
+  },
 );
