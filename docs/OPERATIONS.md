@@ -3,7 +3,7 @@
 How to install and run the site, and what to do when something is wrong. Written for whoever has a root shell
 on the machine that runs it. The short version of the installation is in the [README](../README.md); this file has
 the details, and everything that comes later, in this order: installing, the first admin link, day-to-day
-administration, backups, restoring, moving, upgrading, uninstalling, and troubleshooting (lost admin access, the
+administration, backups, restoring, moving, upgrading, uninstalling, watching the site, and troubleshooting (lost admin access, the
 read-only state, account data and health checks).
 
 Conventions:
@@ -618,6 +618,7 @@ another disk or machine) or the off-site copy in S3.
    sudo ls /srv/familytree/backups/bundles/                     # the names are the time (UTC); take the newest
    sudo tar -xzf /srv/familytree/backups/bundles/<name>.tar.gz -C /srv/familytree/data --same-owner
    sudo rsync -a /srv/familytree/backups/photos/media/ /srv/familytree/data/media/
+   sudo mkdir -p /srv/familytree/backups/photos/trash            # an empty trash is not in the S3 copy
    sudo rsync -a /srv/familytree/backups/photos/trash/ /srv/familytree/data/trash/
    sudo chown -R 65532:65532 /srv/familytree/data
    sudo chmod -R u=rwX,go= /srv/familytree/data
@@ -728,6 +729,29 @@ the newest bundle with `backups/photos/` if the history and accounts matter.
    (standalone: also the `caddy` image), and `docker buildx rm familytree`, which removes the project's builder
    with its whole cache and nothing else.
 6. An S3 bucket and its user, if you made them, are deleted in your AWS account.
+
+## Watching the site
+
+`/healthz` is the one address to watch. It answers `200` with the body `ok` when all is well, and `503` with the
+body `unavailable` (never more than that) when one of these fails:
+
+| Check (in the server log) | Fails when |
+|---|---|
+| `store` | the disk is under the free-space floor, or the data folder cannot be written |
+| `tree` | the tree is not open |
+| `auth` | the account data could not be read at start, or a change to it is held in memory only |
+| `backup` | the last successful backup is more than 48 hours old |
+
+The response does not say which one; the server log does (`health check failing check=...`), and administrators
+see the same as a warning in the admin area. Docker shows it as the container's health
+(`sudo docker ps`: `healthy` / `unhealthy`).
+
+- **From outside.** Point any uptime monitor at `https://<your name>/healthz` (expect status 200), with its
+  certificate-expiry warning switched on. That covers the machine, the proxy, the certificate, the disk and the
+  backups in one check. The address needs no sign-in and tells a stranger nothing.
+- **On the machine.** `sudo deploy/install.sh status` (with nginx) and `sudo deploy/backup/install-backup.sh status`
+  show the installed files, the timer and the last backup run; `systemctl list-timers familytree-backup.timer`
+  shows when the next run is due.
 
 ## Troubleshooting
 
