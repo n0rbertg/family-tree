@@ -42,10 +42,16 @@ export interface AddDraft {
   joins: string;
   /** The surname was typed over: a change of the other parent leaves it alone. */
   surnameTyped: boolean;
+  /**
+   * "Életben van?" was answered by the family. Until then the form chooses
+   * the answer itself (lib/add/lifetime) and may change it as the form is
+   * filled in; from then on it is never changed.
+   */
+  livingChosen: boolean;
 }
 
-export function emptyFields(surname: string, sex: AddFields['sex']): AddFields {
-  return { surname, given: '', sex, birth: emptyDate(), deceased: false, death: emptyDate() };
+export function emptyFields(surname: string, sex: AddFields['sex'], deceased = false): AddFields {
+  return { surname, given: '', sex, birth: emptyDate(), deceased, death: emptyDate() };
 }
 
 export function copyDraft(draft: AddDraft): AddDraft {
@@ -63,6 +69,14 @@ export function sameDraft(a: AddDraft, b: AddDraft): boolean {
   return JSON.stringify(normalise(a)) === JSON.stringify(normalise(b));
 }
 
+/** Nothing typed in the boxes of a date. */
+const blank = (d: DateInput): boolean =>
+  d.year === '' && d.month === '' && d.day === '' && d.text === '' && d.qualifier === 'exact';
+
+/**
+ * What counts as typed: an answer to "Életben van?" that the form chose by
+ * itself is not (it follows the other fields), one the family chose is.
+ */
 function normalise(draft: AddDraft): unknown {
   const date = (d: DateInput) => [d.year, d.month, d.day, d.qualifier];
   const f = draft.fields;
@@ -71,10 +85,11 @@ function normalise(draft: AddDraft): unknown {
     f.given,
     f.sex,
     date(f.birth),
-    f.deceased,
-    f.deceased ? date(f.death) : null,
+    draft.livingChosen ? f.deceased : null,
+    f.deceased && !blank(f.death) ? date(f.death) : null,
     draft.other,
     draft.joins,
+    draft.livingChosen,
   ];
 }
 
@@ -92,8 +107,15 @@ function isDate(value: unknown): value is DateInput {
   );
 }
 
-/** Whether a value read back from a draft is a whole draft of this form. */
-export function isAddDraft(value: unknown): value is AddDraft {
+/** A draft as this browser may hold it (an older one without `livingChosen`). */
+export type StoredAddDraft = Omit<AddDraft, 'livingChosen'> & { livingChosen?: boolean };
+
+/**
+ * Whether a value read back from a draft is a whole draft of this form. A
+ * draft kept by an earlier version of the app has no `livingChosen`: see
+ * readAddDraft.
+ */
+export function isAddDraft(value: unknown): value is StoredAddDraft {
   if (typeof value !== 'object' || value === null) return false;
   const draft = value as Record<string, unknown>;
   const f = draft.fields as Record<string, unknown> | null;
@@ -108,8 +130,20 @@ export function isAddDraft(value: unknown): value is AddDraft {
     isDate(f.death) &&
     isText(draft.other) &&
     isText(draft.joins) &&
-    typeof draft.surnameTyped === 'boolean'
+    typeof draft.surnameTyped === 'boolean' &&
+    (draft.livingChosen === undefined || typeof draft.livingChosen === 'boolean')
   );
+}
+
+/**
+ * A draft read back from this browser, or null when it is not one of this
+ * form. A draft kept before the form chose the answer to "Életben van?" by
+ * itself has no `livingChosen`: its answer is taken as the family's own, so
+ * that nothing they left is changed.
+ */
+export function readAddDraft(value: unknown): AddDraft | null {
+  if (!isAddDraft(value)) return null;
+  return copyDraft({ ...value, livingChosen: value.livingChosen ?? true });
 }
 
 /** The fields as the edit form's checks read them. */
@@ -160,6 +194,27 @@ export function validateNew(
 export function typedYear(fields: AddFields): number | null {
   const year = fields.birth.year.trim();
   return /^[0-9]{3,4}$/.test(year) ? Number(year) : null;
+}
+
+/**
+ * The birth year typed, as "Életben van?" reads it: a whole year of four
+ * digits only, so that a year on its way ("193" of "1935") does not switch
+ * the answer back and forth key by key; and not a year marked "Ennél
+ * később", which gives only the earliest year the person can have been born.
+ */
+export function typedBirthForLiving(fields: AddFields): number | null {
+  if (fields.birth.qualifier === 'after') return null;
+  const year = fields.birth.year.trim();
+  return /^[0-9]{4}$/.test(year) ? Number(year) : null;
+}
+
+/**
+ * A death date typed under "Elhunyt" is the family's own answer to
+ * "Életben van?", as if they had pressed it: the form must not take it
+ * back (and the date with it) when a birth year is typed afterwards.
+ */
+export function deathTyped(fields: AddFields): boolean {
+  return fields.deceased && !blank(fields.death);
 }
 
 /** The facts of the new person: only what was filled in. */
@@ -294,7 +349,14 @@ export function draftFromRequest(body: AddRequest, base: AddDraft): AddDraft {
       other = otherParentKey({ kind: 'family', familyId: body.family });
   }
   if (body.relation === 'spouse') joins = body.family ?? (joins === '' ? '' : 'no');
-  return { fields, other, joins, surnameTyped: facts !== undefined || base.surnameTyped };
+  // What was sent is what it was: the form does not choose for it again.
+  return {
+    fields,
+    other,
+    joins,
+    surnameTyped: facts !== undefined || base.surnameTyped,
+    livingChosen: facts !== undefined || base.livingChosen,
+  };
 }
 
 /** What the form still needs an answer to, besides the fields. */

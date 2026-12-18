@@ -3,13 +3,16 @@ import { sampleTree } from '../tree/testing';
 import {
   addRequest,
   copyDraft,
+  deathTyped,
   draftFromRequest,
   emptyFields,
   isAddBody,
   isAddDraft,
   newFacts,
   openQuestions,
+  readAddDraft,
   sameDraft,
+  typedBirthForLiving,
   typedYear,
   validateFields,
   validateNew,
@@ -21,7 +24,13 @@ const now = { y: 2026, m: 12, d: 14 };
 const tree = sampleTree();
 
 function draft(): AddDraft {
-  return { fields: emptyFields('Vadas', 'M'), other: '', joins: '', surnameTyped: false };
+  return {
+    fields: emptyFields('Vadas', 'M'),
+    other: '',
+    joins: '',
+    surnameTyped: false,
+    livingChosen: true,
+  };
 }
 
 describe('the fields of a new relative', () => {
@@ -62,6 +71,42 @@ describe('the fields of a new relative', () => {
     expect(typedYear(fields)).toBe(1946);
     fields.birth.year = '19';
     expect(typedYear(fields)).toBeNull();
+  });
+
+  it('reads for "Életben van?" only a whole four-digit year that is not "after"', () => {
+    const fields = emptyFields('Vadas', 'U');
+    expect(typedBirthForLiving(fields)).toBeNull();
+    // Typed key by key: nothing until the fourth digit.
+    for (const partial of ['1', '19', '198']) {
+      fields.birth.year = partial;
+      expect(typedBirthForLiving(fields)).toBeNull();
+    }
+    fields.birth.year = ' 1985 ';
+    expect(typedBirthForLiving(fields)).toBe(1985);
+    // The duplicate search still weighs a three-digit year.
+    fields.birth.year = '998';
+    expect(typedYear(fields)).toBe(998);
+    expect(typedBirthForLiving(fields)).toBeNull();
+    fields.birth.year = '1900';
+    for (const qualifier of ['exact', 'about', 'before'] as const) {
+      fields.birth.qualifier = qualifier;
+      expect(typedBirthForLiving(fields)).toBe(1900);
+    }
+    // "After 1900" says only the earliest year.
+    fields.birth.qualifier = 'after';
+    expect(typedBirthForLiving(fields)).toBeNull();
+  });
+
+  it('counts a death date typed under "Elhunyt" as an answer', () => {
+    const fields = emptyFields('Vadas', 'U', true);
+    expect(deathTyped(fields)).toBe(false);
+    fields.death.year = '1960';
+    expect(deathTyped(fields)).toBe(true);
+    fields.death = { year: '', month: '', day: '', qualifier: 'about', text: '' };
+    expect(deathTyped(fields)).toBe(true);
+    // Not shown, not sent, not an answer.
+    fields.deceased = false;
+    expect(deathTyped(fields)).toBe(false);
   });
 });
 
@@ -148,6 +193,31 @@ describe('drafts', () => {
     expect(start.fields.death.year).toBe('');
   });
 
+  it('does not count an answer to "Életben van?" that the form chose by itself', () => {
+    const start = { ...draft(), livingChosen: false };
+    const flipped = copyDraft(start);
+    flipped.fields.deceased = true;
+    expect(sameDraft(start, flipped)).toBe(true);
+    // A death typed under it is typed, though.
+    flipped.fields.death.year = '1901';
+    expect(sameDraft(start, flipped)).toBe(false);
+    // Once the family answers, the answer counts, even the same one.
+    const chosen = copyDraft(start);
+    chosen.livingChosen = true;
+    expect(sameDraft(start, chosen)).toBe(false);
+  });
+
+  it('takes the answer of a draft kept by an earlier version as the family’s own', () => {
+    const whole = draft();
+    const old = { fields: whole.fields, other: '', joins: '', surnameTyped: false };
+    expect(isAddDraft(old)).toBe(true);
+    expect(readAddDraft(old)?.livingChosen).toBe(true);
+    expect(readAddDraft(JSON.parse(JSON.stringify(old)))?.fields.deceased).toBe(false);
+    expect(readAddDraft({ ...draft(), livingChosen: false })?.livingChosen).toBe(false);
+    expect(readAddDraft({ ...draft(), livingChosen: 'no' })).toBeNull();
+    expect(readAddDraft(null)).toBeNull();
+  });
+
   it('accepts only a whole draft of this form', () => {
     expect(isAddDraft(draft())).toBe(true);
     expect(isAddDraft({ ...draft(), other: 3 })).toBe(false);
@@ -215,6 +285,13 @@ describe('a press kept from before', () => {
     });
     expect(filled.other).toBe('F2');
     expect(filled.surnameTyped).toBe(true);
+    // What was sent is not chosen for again.
+    expect(
+      draftFromRequest(
+        { rev: 3, relation: 'child', new: { given: 'B' } },
+        { ...base, livingChosen: false },
+      ).livingChosen,
+    ).toBe(true);
     expect(
       draftFromRequest({ rev: 3, relation: 'child', new: { given: 'B' }, otherParent: 'I9' }, base)
         .other,

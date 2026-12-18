@@ -13,6 +13,12 @@
   //                               child "Ki a másik szülő?", for a spouse of a
   //                               single parent "Ő … szülője is?".
   //
+  // "Életben van?" starts at "Elhunyt" when the years already in the tree
+  // say that the new relative cannot be alive (lib/add/lifetime), with a
+  // sentence that says so. Until the family answers it themselves, the
+  // answer follows what is filled in (a birth year typed, the other parent
+  // chosen); once they have answered, it is theirs and is never changed.
+  //
   // While the name is typed, up to three people of the tree who could be the
   // same person are offered ("Már szerepel a családfán – ő az?"); choosing
   // one links that person instead of creating a new one, after a sentence
@@ -38,18 +44,21 @@
   import {
     addRequest,
     copyDraft,
+    deathTyped,
     draftFromRequest,
     emptyFields,
     isAddBody,
-    isAddDraft,
     newFacts,
     openQuestions,
+    readAddDraft,
     sameDraft,
+    typedBirthForLiving,
     typedYear,
     validateNew,
     type AddDraft,
     type AddRequest,
   } from '../lib/add/form';
+  import { livingDefault, newRelativeLatestBirth } from '../lib/add/lifetime';
   import {
     blockedFor,
     childQuestion,
@@ -184,11 +193,17 @@
     const rel = relation ?? 'spouse';
     const question = rel === 'child' ? childQuestion(index, personId) : null;
     const preset = question?.preset ?? null;
+    const latest = newRelativeLatestBirth(index, personId, rel, { other: preset });
     return {
-      fields: emptyFields(prefilledSurname(index, personId, rel, preset).surname, presetSex(rel)),
+      fields: emptyFields(
+        prefilledSurname(index, personId, rel, preset).surname,
+        presetSex(rel),
+        livingDefault(latest, null, now.y).deceased,
+      ),
       other: otherParentKey(preset),
       joins: '',
       surnameTyped: false,
+      livingChosen: false,
     };
   }
 
@@ -324,12 +339,12 @@
       keeping = true;
       return;
     }
-    const kept = drafts.load<AddDraft>(account, FORM, personId);
+    const kept = drafts.load<unknown>(account, FORM, personId);
+    const keptDraft = kept ? readAddDraft(kept.fields) : null;
     if (resumed !== null) {
-      const base = kept && isAddDraft(kept.fields) ? kept.fields : initial;
-      draft = draftFromRequest(resumed.body, copyDraft(base));
-    } else if (kept && isAddDraft(kept.fields) && !sameDraft(kept.fields, initial)) {
-      const fields = copyDraft(kept.fields);
+      draft = draftFromRequest(resumed.body, copyDraft(keptDraft ?? initial));
+    } else if (keptDraft !== null && !sameDraft(keptDraft, initial)) {
+      const fields = keptDraft;
       // An answer that no longer fits the tree is asked again.
       if (
         child &&
@@ -366,6 +381,39 @@
     if (sameDraft(now, initial)) drafts.discard(account, FORM, personId);
     else drafts.save(account, FORM, personId, initial, now);
   });
+
+  // "Életben van?" while the family has not answered it: a birth year typed
+  // decides, else the years of the tree around the new relative, as far as
+  // the answers given so far say who they are related to. Not while what
+  // was sent is kept as it is.
+  const living = $derived(
+    relation === null
+      ? null
+      : livingDefault(
+          newRelativeLatestBirth(index, personId, relation, { other, joins: draft.joins }),
+          typedBirthForLiving(draft.fields),
+          now.y,
+        ),
+  );
+  // A death date typed makes "Elhunyt" the family's answer, as a press would.
+  $effect(() => {
+    if (!keeping || draft.livingChosen || pending) return;
+    if (deathTyped(draft.fields)) draft.livingChosen = true;
+  });
+  $effect(() => {
+    if (!keeping || living === null || draft.livingChosen || pending) return;
+    if (untrack(() => draft.fields.deceased) !== living.deceased) {
+      draft.fields.deceased = living.deceased;
+    }
+  });
+  /** The sentence under "Életben van?" when the form chose "Elhunyt" by itself. */
+  const livingHint = $derived<MessageKey | null>(
+    living === null || draft.livingChosen || !draft.fields.deceased || living.reason === 'none'
+      ? null
+      : living.reason === 'typed'
+        ? 'add.living.guessBorn'
+        : 'add.living.guess',
+  );
 
   // A field the server refused says so until it is changed.
   let refusedValue = '';
@@ -1115,7 +1163,14 @@
               {now}
             />
 
-            <fieldset class="group" data-field="living">
+            <!-- A press on either answer (a click, Space or an arrow key all
+                 click the radio) makes the answer the family's own. -->
+            <fieldset
+              class="group"
+              data-field="living"
+              data-living-chosen={draft.livingChosen}
+              aria-describedby={livingHint === null ? undefined : `${id}-living-hint`}
+            >
               <legend>{t(lang, 'edit.living')}</legend>
               <div class="d-options">
                 <label class="d-option">
@@ -1124,6 +1179,7 @@
                     name="{id}-living"
                     value={false}
                     bind:group={draft.fields.deceased}
+                    onclick={() => (draft.livingChosen = true)}
                   />
                   <span>{t(lang, 'edit.living.yes')}</span>
                 </label>
@@ -1133,10 +1189,18 @@
                     name="{id}-living"
                     value={true}
                     bind:group={draft.fields.deceased}
+                    onclick={() => (draft.livingChosen = true)}
                   />
                   <span>{t(lang, 'edit.living.no')}</span>
                 </label>
               </div>
+              <!-- Below the answers, so that nothing moves under the pointer
+                   when it goes away. -->
+              {#if livingHint !== null}
+                <p class="soft hint" id="{id}-living-hint" data-hint="living">
+                  {t(lang, livingHint)}
+                </p>
+              {/if}
             </fieldset>
 
             {#if draft.fields.deceased}

@@ -1153,6 +1153,8 @@
   "add.lead.child": "You are adding a child of {name}.",
   "add.lead.sibling": "You are adding a brother or sister of {name}.",
   "add.prefill": "The surname is taken from the name of {name}. Change it if it is different.",
+  "add.living.guess": "We have chosen “Deceased” because, going by the years already in the tree, this person cannot be alive. If they are alive, choose “Yes, alive”.",
+  "add.living.guessBorn": "We have chosen “Deceased” because this person was born more than 110 years ago. If they are alive, choose “Yes, alive”.",
   "add.dup.title": "Already in the tree – is this them?",
   "add.dup.yes": "Yes, that's them",
   "add.dup.no": "No, someone else",

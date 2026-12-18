@@ -1153,6 +1153,8 @@
   "add.lead.child": "{name} gyermekét adja hozzá.",
   "add.lead.sibling": "{name} testvérét adja hozzá.",
   "add.prefill": "A vezetéknevet {name} nevéből írtuk be. Ha más, írja át.",
+  "add.living.guess": "Az „Elhunyt” lehetőséget előre bejelöltük, mert a családfán szereplő évszámok alapján már nem élhet. Ha mégis él, válassza az „Igen, él” lehetőséget.",
+  "add.living.guessBorn": "Az „Elhunyt” lehetőséget előre bejelöltük, mert több mint 110 éve született. Ha mégis él, válassza az „Igen, él” lehetőséget.",
   "add.dup.title": "Már szerepel a családfán – ő az?",
   "add.dup.yes": "Igen, ő az",
   "add.dup.no": "Nem, ő valaki más",
